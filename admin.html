@@ -59,16 +59,18 @@
       flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
-      width: 44px; height: 44px; border-radius: 50%; overflow: hidden;
-      background: rgba(245, 158, 11, 0.2);
-      border: 2px solid rgba(245, 158, 11, 0.65);
-      display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
+      width: 52px; height: 52px; border-radius: 50%; overflow: hidden;
+      background: rgba(245, 158, 11, 0.18);
+      border: 2px solid rgba(245, 158, 11, 0.7);
+      display: grid; place-items: center; font-size: 22px; flex-shrink: 0;
     }
     .brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .brand h1 { font-size: 16px; font-weight: 700; }
-    .brand small { font-size: 12px; color: #cbd5e1; display: block; }
-
+    .brand-text { display: flex; flex-direction: column; line-height: 1.25; }
+    .brand h1 { font-size: 16.5px; font-weight: 700; letter-spacing: -0.2px; color: #fff; }
+    .brand .brand-sub1 { font-size: 13px; font-weight: 600; color: #fbbf24; }
+    .brand .brand-sub2 { font-size: 11.5px; color: #cbd5e1; }
     .container { max-width: 1140px; margin: 0 auto; padding: 18px 14px 80px; }
     .card {
       background: var(--surface);
@@ -280,9 +282,10 @@
     <div class="topbar-inner">
       <div class="brand">
         <div class="brand-icon" id="hdrLogo">⚖️</div>
-        <div>
-          <h1 id="hdrEstudio">Estudio Jurídico</h1>
-          <small>Panel de Administración Privado</small>
+        <div class="brand-text">
+          <h1 id="hdrEstudio">Dra. Sabrina Salinas</h1>
+          <span class="brand-sub1">Estudio Jurídico</span>
+          <small class="brand-sub2">Panel de Administración Privado</small>
         </div>
       </div>
       <div id="hdrActions" class="hidden" style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -442,10 +445,10 @@
                   <div class="field">
                     <label>Origen del movimiento *</label>
                     <select id="movOrigen">
-                      <option value="Abogada">🔵 Estudio / Abogada</option>
-                      <option value="Juzgado">🔵 Juzgado / Proveído</option>
-                      <option value="Contraparte">🔴 Respuesta de la Contraparte</option>
-                      <option value="Cliente">🟢 Respuesta / Aporte del Cliente</option>
+                    <option value="Abogada">Estudio / Abogada</option>
+                    <option value="Juzgado">Juzgado / Proveído</option>
+                    <option value="Contraparte">Respuesta de la Contraparte</option>
+                    <option value="Cliente">Respuesta / Aporte del Cliente</option>
                     </select>
                   </div>
                   <div class="field">
@@ -628,6 +631,7 @@
         <div class="card">
           <div class="card-title">⚙️ Configuración del Estudio</div>
           <form onsubmit="guardarConfiguracion(event)">
+            <div class="brand-icon" id="cfgFotoPreview" style="width:64px;height:64px;font-size:28px;">⚖️</div>
             <div class="grid-2">
               <div class="field">
                 <label>Nombre del Estudio Jurídico</label>
@@ -675,7 +679,7 @@
         </div>
 
         <div class="field" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px;">
-              <div class="brand-icon" id="cfgFotoPreview" style="width:64px;height:64px;font-size:28px;">⚖️</div>
+              
               <div style="flex:1;min-width:200px;">
                 <label style="margin-bottom:4px;">Foto de perfil / Logo del Estudio</label>
                 <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Se muestra en el Portal de Clientes y en el Panel Admin.</div>
@@ -947,6 +951,14 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('obsFecha').value = hoyISO();
+      const fotoCache = localStorage.getItem('estudio_foto_perfil');
+        if (fotoCache) aplicarLogoHeader(fotoCache);
+        api('obtenerInfoPublica', {}, 'Conectando...').then(pub => {
+        if (pub.data) {
+            if (pub.data.nombreEstudio) document.getElementById('hdrEstudio').textContent = pub.data.nombreEstudio;
+            aplicarLogoHeader(pub.data.fotoPerfil || '');
+        }
+        }).catch(() => {});
       if (state.token) cargarDashboard();
     });
 
@@ -994,6 +1006,9 @@
         renderExpedientes();
         renderTurnosAdmin();
         renderListaClientesChat();
+        if (state.expActual && !document.getElementById('secDetalleExp').classList.contains('hidden')) {
+        abrirExpedienteAdmin(state.expActual.expediente.idExp);
+        }
       } catch (err) {}
     }
 
@@ -1494,6 +1509,7 @@
         const res = await api('adminActualizarEstadoDocumento', { idDoc, estado }, 'Actualizando...');
         mostrarToast(res.mensaje);
         abrirExpedienteAdmin(state.expActual.expediente.idExp);
+        cargarDashboardSilencioso();
       } catch (err) {}
     }
 
@@ -1552,6 +1568,7 @@
         const res = await api('adminActualizarHonorario', { idPago, estado }, 'Actualizando pago...');
         mostrarToast(res.mensaje);
         abrirExpedienteAdmin(state.expActual.expediente.idExp);
+        cargarDashboardSilencioso();
       } catch (err) {}
     }
 
@@ -1685,6 +1702,10 @@
 
       if (state.data.noLeidosPorCliente) delete state.data.noLeidosPorCliente[idCliente];
       renderListaClientesChat();
+        const totalNoLeidos = Object.values(state.data.noLeidosPorCliente || {}).reduce((a, b) => a + b, 0);
+        const bChat = document.getElementById('badgeChats');
+        bChat.textContent = totalNoLeidos;
+        bChat.classList.toggle('hidden', totalNoLeidos === 0);
       cargarChatClienteAdmin();
     }
 
@@ -1769,6 +1790,7 @@
 
     function aplicarLogoHeader(fotoBase64) {
       const box = document.getElementById('hdrLogo');
+      localStorage.setItem('estudio_foto_perfil', fotoBase64);
       if (!box) return;
       if (fotoBase64 && fotoBase64.startsWith('data:image/')) {
         box.innerHTML = `<img src="${fotoBase64}" alt="Logo estudio">`;
@@ -1975,7 +1997,7 @@
           body: JSON.stringify({ action: 'adminDashboard', payload: {}, token: state.token })
         });
         const j = await res.json();
-        if (j.ok) state.data = j.data;
+        if (j.ok) { state.data = j.data; renderResumen(); }
       } catch (e) {}
     }
 
