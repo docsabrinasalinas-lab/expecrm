@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Clientes — Estudio Jurídico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #0f172a;
+      --primary-light: #1e293b;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .hidden { display: none !important; }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 14px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      display: grid; place-items: center; font-size: 20px;
+    }
+    .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+    .brand small { font-size: 12px; color: #cbd5e1; display: block; }
+
+    /* Container & Cards */
+    .container { max-width: 980px; margin: 0 auto; padding: 18px 14px 80px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 16px; font-weight: 700; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    /* Auth Box */
+    .auth-wrap { max-width: 460px; margin: 28px auto; }
+    .tabs-auth {
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: #e2e8f0; border-radius: 10px; padding: 4px; margin-bottom: 18px;
+    }
+    .tabs-auth button {
+      border: none; background: transparent; padding: 10px;
+      border-radius: 8px; font-weight: 600; font-size: 14px;
+      color: var(--muted); cursor: pointer; transition: .2s;
+    }
+    .tabs-auth button.active {
+      background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    /* Forms & Inputs */
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block; font-size: 13px; font-weight: 600;
+      color: #334155; margin-bottom: 5px;
+    }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 11px 12px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-family: inherit; font-size: 14px;
+      background: #fff; color: var(--text); outline: none; transition: .2s;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 16px; border-radius: 10px; border: none;
+      font-family: inherit; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: .18s; text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #1e293b; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-blue:hover { background: #1d4ed8; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-outline {
+      background: #fff; color: var(--primary);
+      border: 1.5px solid var(--border);
+    }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    /* Navigation Tabs */
+    .nav-pills {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .nav-pills::-webkit-scrollbar { display: none; }
+    .nav-pill {
+      white-space: nowrap; border: 1.5px solid var(--border); background: #fff;
+      color: #334155; padding: 9px 14px; border-radius: 999px; font-size: 13.5px;
+      font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .nav-pill.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .badge-count {
+      background: #ef4444; color: #fff; font-size: 11px; font-weight: 700;
+      padding: 1px 6px; border-radius: 999px;
+    }
+
+    /* Alert Banner */
+    .alert-box {
+      background: var(--red-soft); border: 1.5px solid #fecaca; color: #991b1b;
+      border-radius: 12px; padding: 14px; margin-bottom: 16px;
+    }
+    .alert-box h3 { font-size: 14.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .doc-pend-item {
+      background: #fff; border: 1px solid #fecaca; border-radius: 10px;
+      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-top: 8px; flex-wrap: wrap;
+    }
+
+    /* Expediente Card */
+    .exp-card {
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 15px;
+      margin-bottom: 12px; background: #fff; cursor: pointer; transition: .18s;
+    }
+    .exp-card:hover { border-color: var(--blue); transform: translateY(-1px); }
+    .exp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .exp-title { font-weight: 700; font-size: 15.5px; color: var(--primary); }
+    .exp-meta { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+    /* Badges */
+    .tag {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 600;
+    }
+    .tag-blue { background: var(--blue-soft); color: #1d4ed8; }
+    .tag-green { background: var(--green-soft); color: #15803d; }
+    .tag-amber { background: var(--accent-soft); color: #b45309; }
+    .tag-red { background: var(--red-soft); color: #b91c1c; }
+    .tag-gray { background: #f1f5f9; color: #475569; }
+
+    /* Visual Stepper */
+    .stepper {
+      display: flex; gap: 4px; margin: 14px 0 8px; overflow-x: auto; padding-bottom: 4px;
+    }
+    .step-item {
+      flex: 1; min-width: 85px; text-align: center; font-size: 11px; font-weight: 600;
+      padding: 6px 4px; border-radius: 8px; background: #f1f5f9; color: #94a3b8;
+      border: 1px solid #e2e8f0;
+    }
+    .step-item.done { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .step-item.current { background: #1e293b; color: #fff; border-color: #0f172a; }
+
+    /* Timeline */
+    .timeline { position: relative; padding-left: 18px; border-left: 2px solid #cbd5e1; margin-top: 12px; }
+    .tl-item {
+      position: relative; background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
+    }
+    .tl-item::before {
+      content: ''; position: absolute; left: -25px; top: 16px;
+      width: 12px; height: 12px; border-radius: 50%; background: var(--blue);
+      border: 2px solid #fff; box-shadow: 0 0 0 2px #cbd5e1;
+    }
+    .tl-item.origen-Cliente::before { background: var(--green); }
+    .tl-item.origen-Contraparte::before { background: var(--red); }
+    .tl-item.origen-Abogada::before, .tl-item.origen-Juzgado::before { background: var(--blue); }
+    .tl-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+    .tl-title { font-weight: 700; font-size: 14px; }
+    .tl-date { font-size: 12px; color: var(--muted); }
+    .tl-body { font-size: 13.5px; color: #334155; white-space: pre-wrap; }
+
+    /* Subtabs inside Expediente */
+    .subtabs { display: flex; gap: 6px; border-bottom: 1.5px solid var(--border); margin: 14px 0; overflow-x: auto; }
+    .subtab {
+      border: none; background: none; padding: 9px 14px; font-weight: 600;
+      font-size: 13.5px; color: var(--muted); cursor: pointer;
+      border-bottom: 2.5px solid transparent; white-space: nowrap;
+    }
+    .subtab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* Chat */
+    .chat-box {
+      height: 360px; overflow-y: auto; background: #f8fafc;
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px;
+    }
+    .msg {
+      max-width: 82%; padding: 10px 13px; border-radius: 14px;
+      font-size: 13.5px; line-height: 1.45; position: relative;
+    }
+    .msg-Cliente {
+      align-self: flex-end; background: var(--primary); color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-Abogada {
+      align-self: flex-start; background: #fff; color: var(--text);
+      border: 1px solid var(--border); border-bottom-left-radius: 4px;
+    }
+    .msg-meta { font-size: 11px; opacity: 0.72; margin-top: 4px; display: block; }
+
+    /* Honorarios summary */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .kpi small { font-size: 12px; color: var(--muted); display: block; }
+    .kpi strong { font-size: 18px; color: var(--primary); }
+
+    /* Slots horarios */
+    .slots-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .slot-btn {
+      padding: 8px 13px; border-radius: 8px; border: 1.5px solid var(--border);
+      background: #fff; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .slot-btn.selected { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.62);
+      display: flex; align-items: center; justify-content: center;
+      padding: 14px; z-index: 90; backdrop-filter: blur(2px);
+    }
+    .modal {
+      background: #fff; border-radius: 16px; max-width: 520px; width: 100%;
+      max-height: 92vh; overflow-y: auto; padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .scan-thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .scan-thumb {
+      position: relative; width: 78px; height: 100px; border-radius: 8px;
+      overflow: hidden; border: 1.5px solid var(--border);
+    }
+    .scan-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .scan-thumb button {
+      position: absolute; top: 3px; right: 3px; background: rgba(185,28,28,0.9);
+      color: #fff; border: none; width: 20px; height: 20px; border-radius: 50%;
+      font-size: 12px; cursor: pointer;
+    }
+
+    /* Loader & Toast */
+    .loader-bg {
+      position: fixed; inset: 0; background: rgba(255,255,255,0.78);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 120; gap: 10px;
+    }
+    .spinner {
+      width: 38px; height: 38px; border: 4px solid #cbd5e1;
+      border-top-color: var(--primary); border-radius: 50%; animation: spin .75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 10px;
+      font-size: 13.5px; font-weight: 500; z-index: 150;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25); max-width: 92vw; text-align: center;
+    }
+    .toast.error { background: var(--red); }
+    .toast.ok { background: var(--green); }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">⚖️</div>
+        <div>
+          <h1 id="hdrEstudio">Estudio Jurídico</h1>
+          <small id="hdrSub">Portal Digital de Clientes</small>
+        </div>
+      </div>
+      <div id="hdrUserActions" class="hidden" style="display:flex;align-items:center;gap:8px;">
+        <button class="btn btn-sm btn-outline" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.25);" onclick="abrirModalPin()">🔐 PIN</button>
+        <button class="btn btn-sm btn-outline" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.25);" onclick="cerrarSesion()">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== VISTA LOGIN / REGISTRO ==================== -->
+    <section id="vistaAuth" class="auth-wrap">
+      <div class="card">
+        <div class="tabs-auth">
+          <button id="tabBtnLogin" class="active" onclick="cambiarTabAuth('login')">Ya soy cliente</button>
+          <button id="tabBtnReg" onclick="cambiarTabAuth('registro')">Soy nuevo cliente</button>
+        </div>
+
+        <!-- LOGIN -->
+        <form id="formLogin" onsubmit="hacerLogin(event)">
+          <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">
+            Ingresá con tu <b>DNI</b> y tu <b>PIN fijo</b> para consultar tus expedientes, turnos, documentos y mensajes.
+          </p>
+          <div class="field">
+            <label>DNI (sin puntos)</label>
+            <input type="text" id="loginDni" inputmode="numeric" placeholder="Ej: 38123456" required />
+          </div>
+          <div class="field">
+            <label>Tu PIN fijo</label>
+            <input type="password" id="loginPin" inputmode="numeric" minlength="4" maxlength="8" placeholder="4 a 8 dígitos" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Ingresar al Portal</button>
+        </form>
+
+        <!-- REGISTRO NUEVO CLIENTE -->
+        <form id="formRegistro" class="hidden" onsubmit="hacerRegistro(event)">
+          <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+            Completá estos datos y se creará automáticamente tu <b>carpeta digital privada</b> en el estudio.
+          </p>
+          <div class="grid-2">
+            <div class="field">
+              <label>DNI (sin puntos) *</label>
+              <input type="text" id="regDni" inputmode="numeric" placeholder="Ej: 38123456" required />
+            </div>
+            <div class="field">
+              <label>WhatsApp / Teléfono *</label>
+              <input type="tel" id="regTel" placeholder="Ej: 3875123456" required />
+            </div>
+          </div>
+          <div class="field">
+            <label>Nombre y Apellido completo *</label>
+            <input type="text" id="regNombre" placeholder="Ej: Juan Pérez" required />
+          </div>
+          <div class="field">
+            <label>Email (opcional)</label>
+            <input type="email" id="regEmail" placeholder="tuemail@gmail.com" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Elegí tu PIN fijo (4 a 8 dígitos) *</label>
+              <input type="password" id="regPin" inputmode="numeric" minlength="4" maxlength="8" placeholder="Ej: 2580" required />
+            </div>
+            <div class="field">
+              <label>Repetí tu PIN fijo *</label>
+              <input type="password" id="regPin2" inputmode="numeric" minlength="4" maxlength="8" placeholder="Repetí tu PIN" required />
+            </div>
+          </div>
+          <div class="field">
+            <label>Contanos brevemente tu consulta o caso *</label>
+            <textarea id="regConsulta" rows="3" placeholder="Ej: Consulta laboral / sucesión / accidente / alimentos..." required></textarea>
+          </div>
+          <div class="field">
+            <label>Foto de DNI o documento inicial (opcional)</label>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="abrirEscaner('registro')">📷 Escanear DNI / Papeles a PDF</button>
+              <span id="regArchivoInfo" style="font-size:12.5px;color:var(--green);font-weight:600;"></span>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-green btn-block">Crear mi carpeta y registrarme</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA PORTAL CLIENTE ==================== -->
+    <section id="vistaApp" class="hidden">
+
+      <!-- Saludo y WhatsApp estudio -->
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div style="font-size:13px;color:var(--muted);">Bienvenido/a</div>
+          <h2 id="lblClienteNombre" style="font-size:19px;"></h2>
+          <div id="lblClienteEstado" style="margin-top:3px;"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="cargarDashboard()">🔄 Actualizar</button>
+          <a id="btnWspEstudio" href="#" target="_blank" class="btn btn-green btn-sm hidden">💬 WhatsApp Estudio</a>
+        </div>
+      </div>
+
+      <!-- Alerta de Documentos Faltantes -->
+      <div id="bloqueDocsFaltantes" class="alert-box hidden">
+        <h3>⚠️ Documentación solicitada por tu abogada</h3>
+        <div style="font-size:13px;margin-bottom:6px;">Para avanzar más rápido, escaneá y subí estos papeles desde tu celular:</div>
+        <div id="listaDocsFaltantes"></div>
+      </div>
+
+      <!-- Menú de Secciones -->
+      <nav class="nav-pills">
+        <button class="nav-pill active" id="navExp" onclick="mostrarSeccion('expedientes')">📁 Mis Expedientes</button>
+        <button class="nav-pill" id="navTurnos" onclick="mostrarSeccion('turnos')">📅 Turnos / Citas</button>
+        <button class="nav-pill" id="navChat" onclick="mostrarSeccion('chat')">
+          💬 Chat con el Estudio <span id="badgeChat" class="badge-count hidden">0</span>
+        </button>
+      </nav>
+
+      <!-- SECCIÓN 1: LISTA DE EXPEDIENTES -->
+      <div id="secExpedientes">
+        <div id="listaExpedientes"></div>
+      </div>
+
+      <!-- SECCIÓN 1B: DETALLE DE EXPEDIENTE -->
+      <div id="secDetalleExp" class="hidden">
+        <button class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="volverAExpedientes()">← Volver a mis expedientes</button>
+
+        <div class="card">
+          <div class="exp-top">
+            <div>
+              <h2 id="detCaratula" style="font-size:18px;"></h2>
+              <div id="detMeta" class="exp-meta"></div>
+            </div>
+            <span id="detEstadoBadge" class="tag tag-blue"></span>
+          </div>
+
+          <!-- Semáforo / Línea de progreso -->
+          <div class="stepper" id="detStepper"></div>
+
+          <div id="detVencimientoBox" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);color:#92400e;font-size:13px;"></div>
+
+          <!-- Sub-pestañas del expediente -->
+          <div class="subtabs">
+            <button class="subtab active" id="stMov" onclick="cambiarSubtabExp('movimientos')">📜 Movimientos y Respuestas</button>
+            <button class="subtab" id="stDocs" onclick="cambiarSubtabExp('documentos')">📎 Documentación</button>
+            <button class="subtab" id="stHon" onclick="cambiarSubtabExp('honorarios')">💳 Honorarios y Pagos</button>
+          </div>
+
+          <!-- SUBTAB MOVIMIENTOS -->
+          <div id="panelMovimientos">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <div style="font-size:12.5px;color:var(--muted);">
+                🔵 Abogada/Juzgado &nbsp;·&nbsp; 🟢 Tus respuestas &nbsp;·&nbsp; 🔴 Contraparte
+              </div>
+              <button class="btn btn-blue btn-sm" onclick="abrirModalAporte()">➕ Enviar respuesta o documento</button>
+            </div>
+            <div id="detTimeline" class="timeline"></div>
+          </div>
+
+          <!-- SUBTAB DOCUMENTOS -->
+          <div id="panelDocumentos" class="hidden">
+            <div id="detListaDocs"></div>
+          </div>
+
+          <!-- SUBTAB HONORARIOS -->
+          <div id="panelHonorarios" class="hidden">
+            <div class="kpi-grid">
+              <div class="kpi"><small>Total Acordado</small><strong id="honAcordado">$0</strong></div>
+              <div class="kpi"><small>Pagado Confirmado</small><strong id="honPagado" style="color:var(--green);">$0</strong></div>
+              <div class="kpi"><small>Saldo Pendiente</small><strong id="honSaldo" style="color:var(--accent);">$0</strong></div>
+            </div>
+            <button class="btn btn-green btn-sm" style="margin-bottom:12px;" onclick="abrirModalComprobante()">📤 Subir comprobante de pago</button>
+            <div id="detListaHonorarios"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECCIÓN 2: TURNOS -->
+      <div id="secTurnos" class="hidden">
+        <div class="card">
+          <div class="card-title">📅 Solicitar Nuevo Turno</div>
+          <form onsubmit="solicitarTurno(event)">
+            <div class="grid-2">
+              <div class="field">
+                <label>Elegí una fecha</label>
+                <input type="date" id="turFecha" onchange="cargarHorariosDisponibles()" required />
+              </div>
+              <div class="field">
+                <label>Modalidad</label>
+                <select id="turModalidad">
+                  <option value="Presencial">Presencial en el Estudio</option>
+                  <option value="Virtual">Virtual (Videollamada / Teléfono)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Horarios disponibles</label>
+              <div id="slotsContainer" class="slots-grid">
+                <span style="font-size:13px;color:var(--muted);">Seleccioná una fecha para ver los horarios libres.</span>
+              </div>
+              <input type="hidden" id="turHoraSeleccionada" />
+            </div>
+            <div class="field">
+              <label>Motivo de la consulta</label>
+              <input type="text" id="turMotivo" placeholder="Ej: Revisar avance de expediente / Firma de escrito" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Confirmar solicitud de turno</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🗓️ Mis Turnos</div>
+          <div id="listaTurnos"></div>
+        </div>
+      </div>
+
+      <!-- SECCIÓN 3: CHAT CON MEMORIA -->
+      <div id="secChat" class="hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>💬 Mensajes con el Estudio</span>
+            <button class="btn btn-outline btn-sm" onclick="cargarChats()">🔄</button>
+          </div>
+          <div class="field">
+            <label>Filtrar conversación por expediente</label>
+            <select id="chatFiltroExp" onchange="cargarChats()">
+              <option value="">Todas las conversaciones</option>
+              <option value="GENERAL">Consultas Generales</option>
+            </select>
+          </div>
+
+          <div id="chatMensajes" class="chat-box"></div>
+
+          <form onsubmit="enviarMensajeChat(event)">
+            <div id="chatAdjInfo" class="hidden" style="font-size:12.5px;color:var(--green);font-weight:600;margin-bottom:6px;"></div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button type="button" class="btn btn-outline" title="Adjuntar o escanear documento" onclick="abrirEscaner('chat')">📎</button>
+              <input type="text" id="chatInput" style="flex:1;padding:11px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;" placeholder="Escribí tu mensaje aquí..." />
+              <button type="submit" class="btn btn-primary">Enviar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ==================== MODAL ESCÁNER A PDF MULTIPÁGINA ==================== -->
+  <div id="modalEscaner" class="modal-bg hidden">
+    <div class="modal">
+      <div class="card-title">
+        <span>📷 Escáner / Subir Documento</span>
+        <button class="btn btn-outline btn-sm" onclick="cerrarEscaner()">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
+        Sacale foto a <b>1 o varias hojas</b> para armar un solo PDF automáticamente, o elegí un PDF/foto desde tu dispositivo.
+      </p>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <label class="btn btn-blue btn-sm" style="cursor:pointer;">
+          📸 Sacar foto (Cámara)
+          <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="agregarFotosEscaner(event)" />
+        </label>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+          🖼️ Elegir fotos (Galería)
+          <input type="file" accept="image/*" multiple style="display:none;" onchange="agregarFotosEscaner(event)" />
+        </label>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+          📄 Subir PDF ya listo
+          <input type="file" accept="application/pdf" style="display:none;" onchange="seleccionarPdfDirecto(event)" />
+        </label>
+      </div>
+
+      <div id="scanPdfDirectoBox" class="hidden" style="padding:10px;background:var(--green-soft);border-radius:10px;font-size:13px;color:var(--green);margin-bottom:10px;"></div>
+
+      <div id="scanThumbs" class="scan-thumbs"></div>
+
+      <div class="field">
+        <label>Nombre del archivo</label>
+        <input type="text" id="scanNombreArchivo" value="Documento_Escaneado.pdf" />
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="cerrarEscaner()">Cancelar</button>
+        <button type="button" class="btn btn-green" onclick="confirmarEscaner()">✅ Listo, usar este archivo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL ENVIAR RESPUESTA / APORTE ==================== -->
+  <div id="modalAporte" class="modal-bg hidden">
+    <div class="modal">
+      <div class="card-title">
+        <span>➕ Enviar respuesta o documento al expediente</span>
+        <button class="btn btn-outline btn-sm" onclick="cerrarModal('modalAporte')">✕</button>
+      </div>
+      <form onsubmit="enviarAporteExpediente(event)">
+        <div class="field">
+          <label>Título breve *</label>
+          <input type="text" id="apTitulo" placeholder="Ej: Respuesta sobre propuesta / Envío de prueba" required />
+        </div>
+        <div class="field">
+          <label>Detalle o respuesta</label>
+          <textarea id="apDetalle" rows="3" placeholder="Escribí tu respuesta o aclaración..."></textarea>
+        </div>
+        <div class="field">
+          <label>Documento escaneado o PDF (opcional)</label>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="abrirEscaner('aporte')">📷 Escanear / Adjuntar</button>
+            <span id="apArchivoInfo" style="font-size:12.5px;color:var(--green);font-weight:600;"></span>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-blue btn-block">Guardar en mi expediente</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL SUBIR COMPROBANTE DE PAGO ==================== -->
+  <div id="modalComprobante" class="modal-bg hidden">
+    <div class="modal">
+      <div class="card-title">
+        <span>💳 Subir Comprobante de Pago</span>
+        <button class="btn btn-outline btn-sm" onclick="cerrarModal('modalComprobante')">✕</button>
+      </div>
+      <form onsubmit="enviarComprobantePago(event)">
+        <div class="field">
+          <label>Concepto *</label>
+          <input type="text" id="compConcepto" placeholder="Ej: Cuota 1 honorarios / Adelanto gastos" required />
+        </div>
+        <div class="field">
+          <label>Monto abonado ($) *</label>
+          <input type="number" id="compMonto" min="1" step="0.01" placeholder="Ej: 50000" required />
+        </div>
+        <div class="field">
+          <label>Comprobante (foto, captura o PDF) *</label>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="abrirEscaner('comprobante')">📷 Escanear / Adjuntar comprobante</button>
+            <span id="compArchivoInfo" style="font-size:12.5px;color:var(--green);font-weight:600;"></span>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-green btn-block">Enviar comprobante</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CAMBIAR PIN FIJO ==================== -->
+  <div id="modalPin" class="modal-bg hidden">
+    <div class="modal">
+      <div class="card-title">
+        <span>🔐 Cambiar mi PIN fijo</span>
+        <button class="btn btn-outline btn-sm" onclick="cerrarModal('modalPin')">✕</button>
+      </div>
+      <form onsubmit="cambiarPinFijo(event)">
+        <div class="field">
+          <label>PIN actual</label>
+          <input type="password" id="pinActual" inputmode="numeric" required />
+        </div>
+        <div class="field">
+          <label>Nuevo PIN fijo (4 a 8 dígitos)</label>
+          <input type="password" id="pinNuevo" inputmode="numeric" minlength="4" maxlength="8" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Actualizar PIN</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LOADER & TOAST -->
+  <div id="loader" class="loader-bg hidden">
+    <div class="spinner"></div>
+    <div id="loaderTxt" style="font-size:13.5px;font-weight:600;color:var(--primary);">Procesando...</div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN: PEGÁ ACÁ LA URL /exec DE TU APPS SCRIPT
+    // =========================================================================
+    const API_URL = 'PEGAR_AQUI_TU_URL_DE_APPS_SCRIPT_EXEC';
+
+    const ESTADOS_PASOS = [
+      'Iniciado',
+      'En trámite',
+      'Esperando respuesta',
+      'Audiencia fijada',
+      'Sentencia',
+      'Finalizado'
+    ];
+
+    let state = {
+      token: localStorage.getItem('cli_token') || '',
+      dashboard: null,
+      expActual: null,
+      archivosTemp: { registro: null, aporte: null, comprobante: null, chat: null },
+      scanTarget: null,
+      scanDocId: null,
+      scanImages: [],
+      scanDirectPdf: null
+    };
+
+    // ==================== API HELPER ====================
+    async function api(action, payload = {}, textoLoader = 'Cargando...') {
+      if (API_URL.includes('PEGAR_AQUI')) {
+        mostrarToast('Falta pegar la URL de Apps Script en API_URL (línea 241).', true);
+        throw new Error('Falta API_URL');
+      }
+      mostrarLoader(textoLoader);
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, payload, token: state.token })
+        });
+        const json = await res.json();
+        if (json.authError) {
+          cerrarSesion();
+          mostrarToast('Tu sesión venció. Ingresá nuevamente.', true);
+          throw new Error('Auth expired');
+        }
+        if (!json.ok) {
+          mostrarToast(json.error || 'Ocurrió un error.', true);
+          throw new Error(json.error || 'Error API');
+        }
+        return json;
+      } finally {
+        ocultarLoader();
+      }
+    }
+
+    // ==================== INICIO ====================
+    window.addEventListener('DOMContentLoaded', async () => {
+      // Fecha mínima hoy para turnos
+      const hoy = new Date().toISOString().split('T')[0];
+      document.getElementById('turFecha').min = hoy;
+
+      try {
+        const pub = await api('obtenerInfoPublica', {}, 'Conectando con el estudio...');
+        if (pub.data && pub.data.nombreEstudio) {
+          document.getElementById('hdrEstudio').textContent = pub.data.nombreEstudio;
+          document.title = 'Portal de Clientes — ' + pub.data.nombreEstudio;
+        }
+      } catch (e) {}
+
+      if (state.token) {
+        cargarDashboard();
+      }
+    });
+
+    function cambiarTabAuth(tab) {
+      const esLogin = tab === 'login';
+      document.getElementById('tabBtnLogin').classList.toggle('active', esLogin);
+      document.getElementById('tabBtnReg').classList.toggle('active', !esLogin);
+      document.getElementById('formLogin').classList.toggle('hidden', !esLogin);
+      document.getElementById('formRegistro').classList.toggle('hidden', esLogin);
+    }
+
+    async function hacerLogin(e) {
+      e.preventDefault();
+      try {
+        const res = await api('loginCliente', {
+          dni: document.getElementById('loginDni').value,
+          pin: document.getElementById('loginPin').value
+        }, 'Verificando DNI y PIN...');
+        state.token = res.token;
+        localStorage.setItem('cli_token', res.token);
+        mostrarToast('¡Bienvenido/a, ' + res.cliente.nombre + '!');
+        cargarDashboard();
+      } catch (err) {}
+    }
+
+    async function hacerRegistro(e) {
+      e.preventDefault();
+      const pin1 = document.getElementById('regPin').value.trim();
+      const pin2 = document.getElementById('regPin2').value.trim();
+      if (pin1 !== pin2) {
+        mostrarToast('Los PIN no coinciden. Verificalos.', true);
+        return;
+      }
+      const archivos = state.archivosTemp.registro ? [state.archivosTemp.registro] : [];
+      try {
+        const res = await api('registroNuevoCliente', {
+          dni: document.getElementById('regDni').value,
+          nombre: document.getElementById('regNombre').value,
+          telefono: document.getElementById('regTel').value,
+          email: document.getElementById('regEmail').value,
+          pin: pin1,
+          consulta: document.getElementById('regConsulta').value,
+          archivos
+        }, 'Creando tu carpeta digital...');
+        state.token = res.token;
+        localStorage.setItem('cli_token', res.token);
+        state.archivosTemp.registro = null;
+        mostrarToast(res.mensaje || '¡Registro completado!');
+        cargarDashboard();
+      } catch (err) {}
+    }
+
+    function cerrarSesion() {
+      state.token = '';
+      state.dashboard = null;
+      state.expActual = null;
+      localStorage.removeItem('cli_token');
+      document.getElementById('vistaApp').classList.add('hidden');
+      document.getElementById('hdrUserActions').classList.add('hidden');
+      document.getElementById('vistaAuth').classList.remove('hidden');
+    }
+
+    // ==================== DASHBOARD CLIENTE ====================
+    async function cargarDashboard() {
+      try {
+        const res = await api('clienteDashboard', {}, 'Cargando tu portal...');
+        state.dashboard = res.data;
+        document.getElementById('vistaAuth').classList.add('hidden');
+        document.getElementById('vistaApp').classList.remove('hidden');
+        document.getElementById('hdrUserActions').classList.remove('hidden');
+
+        const d = res.data;
+        document.getElementById('hdrEstudio').textContent = d.infoEstudio.nombreEstudio || 'Estudio Jurídico';
+        document.getElementById('lblClienteNombre').textContent = d.cliente.nombre;
+        document.getElementById('lblClienteEstado').innerHTML =
+          `<span class="tag ${d.cliente.estado === 'Activo' ? 'tag-green' : 'tag-amber'}">Cuenta: ${esc(d.cliente.estado)}</span> ` +
+          `<span style="font-size:12.5px;color:var(--muted);margin-left:6px;">DNI ${esc(d.cliente.dni)}</span>`;
+
+        // Botón WhatsApp Estudio
+        const wsp = (d.infoEstudio.whatsappEstudio || '').replace(/\D/g, '');
+        const btnWsp = document.getElementById('btnWspEstudio');
+        if (wsp.length >= 8) {
+          btnWsp.href = `https://wa.me/${wsp}?text=${encodeURIComponent('Hola Dra., soy ' + d.cliente.nombre + ' (DNI ' + d.cliente.dni + '). Te consulto desde el portal digital.')}`;
+          btnWsp.classList.remove('hidden');
+        } else {
+          btnWsp.classList.add('hidden');
+        }
+
+        // Badge chats no leídos
+        const badgeChat = document.getElementById('badgeChat');
+        if (d.chatsNoLeidos > 0) {
+          badgeChat.textContent = d.chatsNoLeidos;
+          badgeChat.classList.remove('hidden');
+        } else {
+          badgeChat.classList.add('hidden');
+        }
+
+        renderDocsFaltantes(d.docsPendientes);
+        renderExpedientes(d.expedientes);
+        renderTurnos(d.turnos);
+        cargarSelectChatExp(d.expedientes);
+      } catch (err) {}
+    }
+
+    function renderDocsFaltantes(lista) {
+      const box = document.getElementById('bloqueDocsFaltantes');
+      const cont = document.getElementById('listaDocsFaltantes');
+      if (!lista || lista.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      cont.innerHTML = lista.map(doc => `
+        <div class="doc-pend-item">
+          <div>
+            <div style="font-weight:700;font-size:13.5px;color:var(--text);">${esc(doc.descripcion)}</div>
+            <div style="font-size:12px;color:var(--muted);">Expediente: ${esc(doc.caratula)} ${doc.estado === 'Rechazado' ? '· <b style="color:#b91c1c;">Volver a subir</b>' : ''}</div>
+          </div>
+          <button class="btn btn-red btn-sm" onclick="escanearDocPedido('${doc.idDoc}', '${escAttr(doc.descripcion)}')">📷 Escanear y subir</button>
+        </div>
+      `).join('');
+    }
+
+    function renderExpedientes(exps) {
+      const cont = document.getElementById('listaExpedientes');
+      if (!exps || exps.length === 0) {
+        cont.innerHTML = `
+          <div class="card" style="text-align:center;padding:32px 18px;">
+            <div style="font-size:36px;margin-bottom:8px;">📂</div>
+            <h3>Tu carpeta digital ya está lista</h3>
+            <p style="font-size:13.5px;color:var(--muted);margin-top:6px;">
+              Todavía no tenés expedientes cargados. Apenas tu abogada inicie un expediente, aparecerá acá para que puedas seguir cada avance en tiempo real.
+            </p>
+          </div>`;
+        return;
+      }
+      cont.innerHTML = exps.map(e => `
+        <div class="exp-card" onclick="abrirExpediente('${e.idExp}')">
+          <div class="exp-top">
+            <div>
+              <div class="exp-title">${esc(e.caratula)}</div>
+              <div class="exp-meta">
+                ${e.nroJudicial ? 'Expte. N° ' + esc(e.nroJudicial) + ' · ' : ''}
+                ${esc(e.fuero || '')} ${e.juzgado ? '· ' + esc(e.juzgado) : ''}
+              </div>
+            </div>
+            <span class="tag tag-blue">${esc(e.estadoVisual || 'Iniciado')}</span>
+          </div>
+          ${e.proximoVencimiento ? `<div style="margin-top:8px;font-size:12.5px;color:#b45309;font-weight:600;">⏰ Próxima fecha: ${esc(e.proximoVencimiento)} ${e.descripcionVencimiento ? '— ' + esc(e.descripcionVencimiento) : ''}</div>` : ''}
+          <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);">
+            <span>Último movimiento: ${esc(e.ultimaActualizacion || 'Reciente')}</span>
+            <span style="color:var(--blue);font-weight:600;">Ver expediente →</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function mostrarSeccion(sec) {
+      ['secExpedientes', 'secDetalleExp', 'secTurnos', 'secChat'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['navExp', 'navTurnos', 'navChat'].forEach(id => document.getElementById(id).classList.remove('active'));
+
+      if (sec === 'expedientes') {
+        document.getElementById('secExpedientes').classList.remove('hidden');
+        document.getElementById('navExp').classList.add('active');
+      } else if (sec === 'turnos') {
+        document.getElementById('secTurnos').classList.remove('hidden');
+        document.getElementById('navTurnos').classList.add('active');
+      } else if (sec === 'chat') {
+        document.getElementById('secChat').classList.remove('hidden');
+        document.getElementById('navChat').classList.add('active');
+        cargarChats();
+      }
+    }
+
+    // ==================== DETALLE DE EXPEDIENTE ====================
+    async function abrirExpediente(idExp) {
+      try {
+        const res = await api('clienteDetalleExpediente', { idExp }, 'Abriendo expediente...');
+        state.expActual = res.data;
+
+        document.getElementById('secExpedientes').classList.add('hidden');
+        document.getElementById('secDetalleExp').classList.remove('hidden');
+
+        const exp = res.data.expediente;
+        document.getElementById('detCaratula').textContent = exp.caratula;
+        document.getElementById('detMeta').textContent =
+          [exp.nroJudicial ? 'N° ' + exp.nroJudicial : '', exp.fuero, exp.juzgado].filter(Boolean).join(' · ');
+        document.getElementById('detEstadoBadge').textContent = exp.estadoVisual || 'Iniciado';
+
+        // Stepper visual
+        const idxActual = ESTADOS_PASOS.findIndex(p => p.toLowerCase() === String(exp.estadoVisual || '').toLowerCase());
+        document.getElementById('detStepper').innerHTML = ESTADOS_PASOS.map((paso, i) => {
+          let cls = '';
+          if (idxActual !== -1) {
+            if (i < idxActual) cls = 'done';
+            else if (i === idxActual) cls = 'current';
+          }
+          return `<div class="step-item ${cls}">${i < idxActual ? '✓ ' : ''}${paso}</div>`;
+        }).join('');
+
+        // Vencimiento / Audiencia
+        const vBox = document.getElementById('detVencimientoBox');
+        if (exp.proximoVencimiento) {
+          vBox.innerHTML = `⏰ <b>Próxima fecha clave:</b> ${esc(exp.proximoVencimiento)} ${exp.descripcionVencimiento ? '— ' + esc(exp.descripcionVencimiento) : ''}`;
+          vBox.classList.remove('hidden');
+        } else {
+          vBox.classList.add('hidden');
+        }
+
+        renderTimeline(res.data.movimientos);
+        renderDocumentosExp(res.data.documentos);
+        renderHonorariosExp(res.data.honorarios);
+        cambiarSubtabExp('movimientos');
+      } catch (err) {}
+    }
+
+    function volverAExpedientes() {
+      document.getElementById('secDetalleExp').classList.add('hidden');
+      document.getElementById('secExpedientes').classList.remove('hidden');
+    }
+
+    function cambiarSubtabExp(tab) {
+      const map = { movimientos: ['stMov', 'panelMovimientos'], documentos: ['stDocs', 'panelDocumentos'], honorarios: ['stHon', 'panelHonorarios'] };
+      Object.keys(map).forEach(k => {
+        document.getElementById(map[k][0]).classList.toggle('active', k === tab);
+        document.getElementById(map[k][1]).classList.toggle('hidden', k !== tab);
+      });
+    }
+
+    function renderTimeline(movs) {
+      const cont = document.getElementById('detTimeline');
+      if (!movs || movs.length === 0) {
+        cont.innerHTML = '<p style="font-size:13.5px;color:var(--muted);">Aún no hay movimientos registrados.</p>';
+        return;
+      }
+      cont.innerHTML = movs.map(m => {
+        const tagCls = m.origen === 'Cliente' ? 'tag-green' : (m.origen === 'Contraparte' ? 'tag-red' : 'tag-blue');
+        const labelOrigen = m.origen === 'Cliente' ? 'Tu respuesta / aporte' : (m.origen === 'Contraparte' ? 'Contraparte' : (m.origen === 'Juzgado' ? 'Juzgado' : 'Estudio / Abogada'));
+        return `
+          <div class="tl-item origen-${escAttr(m.origen)}">
+            <div class="tl-head">
+              <div>
+                <span class="tag ${tagCls}" style="margin-right:6px;">${labelOrigen}</span>
+                <span class="tl-title">${esc(m.titulo)}</span>
+              </div>
+              <span class="tl-date">${esc(m.fecha)}</span>
+            </div>
+            ${m.detalle ? `<div class="tl-body">${esc(m.detalle)}</div>` : ''}
+            ${m.linkArchivo ? `
+              <div style="margin-top:8px;">
+                <button class="btn btn-outline btn-sm" onclick="verArchivoSeguro('${escAttr(m.linkArchivo)}')">📄 Ver / Descargar ${esc(m.nombreArchivo || 'documento')}</button>
+              </div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDocumentosExp(docs) {
+      const cont = document.getElementById('detListaDocs');
+      if (!docs || docs.length === 0) {
+        cont.innerHTML = '<p style="font-size:13.5px;color:var(--muted);">Tu abogada no solicitó documentación adicional en este expediente.</p>';
+        return;
+      }
+      cont.innerHTML = docs.map(d => {
+        const cls = d.estado === 'Aprobado' ? 'tag-green' : (d.estado === 'Subido' ? 'tag-blue' : 'tag-red');
+        return `
+          <div style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div style="font-weight:700;font-size:14px;">${esc(d.descripcion)}</div>
+              <div style="font-size:12px;color:var(--muted);">Pedido: ${esc(d.fechaPedido)} ${d.fechaSubida ? '· Subido: ' + esc(d.fechaSubida) : ''}</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="tag ${cls}">${esc(d.estado)}</span>
+              ${d.linkArchivo ? `<button class="btn btn-outline btn-sm" onclick="verArchivoSeguro('${escAttr(d.linkArchivo)}')">📄 Ver</button>` : ''}
+              ${(d.estado === 'Pendiente' || d.estado === 'Rechazado') ? `<button class="btn btn-blue btn-sm" onclick="escanearDocPedido('${d.idDoc}', '${escAttr(d.descripcion)}')">📷 Subir</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderHonorariosExp(hons) {
+      let acordado = 0, pagado = 0;
+      (hons || []).forEach(h => {
+        if (h.tipo === 'Acordado') acordado += h.monto;
+        if (h.tipo === 'Pago' && h.estado === 'Confirmado') pagado += h.monto;
+      });
+      const saldo = Math.max(0, acordado - pagado);
+      document.getElementById('honAcordado').textContent = formatearPlata(acordado);
+      document.getElementById('honPagado').textContent = formatearPlata(pagado);
+      document.getElementById('honSaldo').textContent = formatearPlata(saldo);
+
+      const cont = document.getElementById('detListaHonorarios');
+      if (!hons || hons.length === 0) {
+        cont.innerHTML = '<p style="font-size:13.5px;color:var(--muted);">Sin movimientos de honorarios registrados todavía.</p>';
+        return;
+      }
+      cont.innerHTML = hons.map(h => `
+        <div style="border:1px solid var(--border);border-radius:10px;padding:11px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:700;font-size:14px;">${esc(h.concepto)}</div>
+            <div style="font-size:12px;color:var(--muted);">${esc(h.fecha)} · ${esc(h.tipo)}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <strong>${formatearPlata(h.monto)}</strong>
+            <span class="tag ${h.estado === 'Confirmado' || h.estado === 'Vigente' ? 'tag-green' : (h.estado === 'Rechazado' ? 'tag-red' : 'tag-amber')}">${esc(h.estado)}</span>
+            ${h.linkComprobante ? `<button class="btn btn-outline btn-sm" onclick="verArchivoSeguro('${escAttr(h.linkComprobante)}')">🧾</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== APORTES Y COMPROBANTES ====================
+    function abrirModalAporte() {
+      document.getElementById('apTitulo').value = '';
+      document.getElementById('apDetalle').value = '';
+      document.getElementById('apArchivoInfo').textContent = '';
+      state.archivosTemp.aporte = null;
+      document.getElementById('modalAporte').classList.remove('hidden');
+    }
+
+    async function enviarAporteExpediente(e) {
+      e.preventDefault();
+      if (!state.expActual) return;
+      try {
+        const res = await api('clienteAgregarMovimiento', {
+          idExp: state.expActual.expediente.idExp,
+          titulo: document.getElementById('apTitulo').value,
+          detalle: document.getElementById('apDetalle').value,
+          archivo: state.archivosTemp.aporte
+        }, 'Subiendo tu respuesta...');
+        cerrarModal('modalAporte');
+        mostrarToast(res.mensaje);
+        abrirExpediente(state.expActual.expediente.idExp);
+      } catch (err) {}
+    }
+
+    function abrirModalComprobante() {
+      document.getElementById('compConcepto').value = '';
+      document.getElementById('compMonto').value = '';
+      document.getElementById('compArchivoInfo').textContent = '';
+      state.archivosTemp.comprobante = null;
+      document.getElementById('modalComprobante').classList.remove('hidden');
+    }
+
+    async function enviarComprobantePago(e) {
+      e.preventDefault();
+      if (!state.archivosTemp.comprobante) {
+        mostrarToast('Adjuntá o escaneá la foto/PDF del comprobante.', true);
+        return;
+      }
+      try {
+        const res = await api('clienteSubirComprobantePago', {
+          idExp: state.expActual.expediente.idExp,
+          concepto: document.getElementById('compConcepto').value,
+          monto: document.getElementById('compMonto').value,
+          archivo: state.archivosTemp.comprobante
+        }, 'Enviando comprobante...');
+        cerrarModal('modalComprobante');
+        mostrarToast(res.mensaje);
+        abrirExpediente(state.expActual.expediente.idExp);
+      } catch (err) {}
+    }
+
+    // ==================== TURNOS ====================
+    async function cargarHorariosDisponibles() {
+      const fecha = document.getElementById('turFecha').value;
+      document.getElementById('turHoraSeleccionada').value = '';
+      if (!fecha) return;
+      try {
+        const res = await api('obtenerHorariosDisponibles', { fecha }, 'Consultando agenda...');
+        const slots = res.data || [];
+        const cont = document.getElementById('slotsContainer');
+        if (slots.length === 0) {
+          cont.innerHTML = '<span style="font-size:13px;color:var(--red);">No hay horarios disponibles ese día. Probá con otra fecha.</span>';
+          return;
+        }
+        cont.innerHTML = slots.map(h =>
+          `<button type="button" class="slot-btn" onclick="elegirSlot(this, '${h}')">${h} hs</button>`
+        ).join('');
+      } catch (err) {}
+    }
+
+    function elegirSlot(btn, hora) {
+      document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('turHoraSeleccionada').value = hora;
+    }
+
+    async function solicitarTurno(e) {
+      e.preventDefault();
+      const hora = document.getElementById('turHoraSeleccionada').value;
+      if (!hora) {
+        mostrarToast('Elegí uno de los horarios disponibles.', true);
+        return;
+      }
+      try {
+        const res = await api('clienteSolicitarTurno', {
+          fecha: document.getElementById('turFecha').value,
+          hora: hora,
+          modalidad: document.getElementById('turModalidad').value,
+          motivo: document.getElementById('turMotivo').value
+        }, 'Agendando turno...');
+        mostrarToast(res.mensaje);
+        document.getElementById('turMotivo').value = '';
+        document.getElementById('turHoraSeleccionada').value = '';
+        document.getElementById('slotsContainer').innerHTML = '<span style="font-size:13px;color:var(--muted);">Seleccioná una fecha para ver los horarios libres.</span>';
+        cargarDashboard();
+      } catch (err) {}
+    }
+
+    function renderTurnos(turnos) {
+      const cont = document.getElementById('listaTurnos');
+      if (!turnos || turnos.length === 0) {
+        cont.innerHTML = '<p style="font-size:13.5px;color:var(--muted);">Todavía no solicitaste turnos.</p>';
+        return;
+      }
+      cont.innerHTML = turnos.map(t => {
+        const cls = t.estado === 'Confirmado' ? 'tag-green' : (t.estado === 'Cancelado' ? 'tag-red' : 'tag-amber');
+        return `
+          <div style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div style="font-weight:700;font-size:14.5px;">📅 ${esc(t.fecha)} — ${esc(t.hora)} hs (${esc(t.modalidad)})</div>
+              <div style="font-size:13px;color:var(--muted);">${esc(t.motivo)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="tag ${cls}">${esc(t.estado)}</span>
+              ${(t.estado === 'Pendiente' || t.estado === 'Confirmado') ? `<button class="btn btn-outline btn-sm" onclick="cancelarTurno('${t.idTurno}')">Cancelar</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function cancelarTurno(idTurno) {
+      if (!confirm('¿Querés cancelar este turno?')) return;
+      try {
+        const res = await api('clienteCancelarTurno', { idTurno }, 'Cancelando turno...');
+        mostrarToast(res.mensaje);
+        cargarDashboard();
+      } catch (err) {}
+    }
+
+    // ==================== CHAT CON MEMORIA ====================
+    function cargarSelectChatExp(exps) {
+      const sel = document.getElementById('chatFiltroExp');
+      const valorPrev = sel.value;
+      sel.innerHTML = '<option value="">Todas las conversaciones</option><option value="GENERAL">Consultas Generales</option>' +
+        (exps || []).map(e => `<option value="${e.idExp}">Expte: ${esc(e.caratula)}</option>`).join('');
+      sel.value = valorPrev;
+    }
+
+    async function cargarChats() {
+      const idExp = document.getElementById('chatFiltroExp').value;
+      try {
+        const res = await api('clienteObtenerChats', { idExp }, 'Cargando mensajes...');
+        document.getElementById('badgeChat').classList.add('hidden');
+        const box = document.getElementById('chatMensajes');
+        const msgs = res.data || [];
+        if (msgs.length === 0) {
+          box.innerHTML = '<div style="text-align:center;color:var(--muted);margin:auto;font-size:13.5px;">Aún no hay mensajes acá. Escribile a tu abogada abajo.</div>';
+          return;
+        }
+        box.innerHTML = msgs.map(m => `
+          <div class="msg msg-${escAttr(m.emisor)}">
+            <div>${esc(m.mensaje)}</div>
+            ${m.linkAdjunto ? `
+              <div style="margin-top:6px;">
+                <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:inherit;border:1px solid currentColor;" onclick="verArchivoSeguro('${escAttr(m.linkAdjunto)}')">📎 ${esc(m.nombreAdjunto || 'Ver adjunto')}</button>
+              </div>` : ''}
+            <span class="msg-meta">${m.emisor === 'Cliente' ? 'Vos' : 'Estudio Jurídico'} · ${esc(m.fechaHora)}</span>
+          </div>
+        `).join('');
+        box.scrollTop = box.scrollHeight;
+      } catch (err) {}
+    }
+
+    async function enviarMensajeChat(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const mensaje = input.value.trim();
+      const archivo = state.archivosTemp.chat;
+      if (!mensaje && !archivo) return;
+
+      const idExp = document.getElementById('chatFiltroExp').value || 'GENERAL';
+      try {
+        await api('clienteEnviarChat', { idExp, mensaje, archivo }, 'Enviando mensaje...');
+        input.value = '';
+        state.archivosTemp.chat = null;
+        document.getElementById('chatAdjInfo').classList.add('hidden');
+        cargarChats();
+      } catch (err) {}
+    }
+
+    // ==================== ESCÁNER A PDF MULTIPÁGINA ====================
+    function abrirEscaner(target) {
+      state.scanTarget = target;
+      state.scanDocId = null;
+      state.scanImages = [];
+      state.scanDirectPdf = null;
+      document.getElementById('scanThumbs').innerHTML = '';
+      document.getElementById('scanPdfDirectoBox').classList.add('hidden');
+      const sugeridos = {
+        registro: 'DNI_Documentacion_Inicial.pdf',
+        aporte: 'Documento_Aporte.pdf',
+        comprobante: 'Comprobante_Transferencia.pdf',
+        chat: 'Adjunto_Chat.pdf'
+      };
+      document.getElementById('scanNombreArchivo').value = sugeridos[target] || 'Documento_Escaneado.pdf';
+      document.getElementById('modalEscaner').classList.remove('hidden');
+    }
+
+    function escanearDocPedido(idDoc, descripcion) {
+      abrirEscaner('docPedido');
+      state.scanDocId = idDoc;
+      document.getElementById('scanNombreArchivo').value = (descripcion || 'Documento').replace(/[^a-zA-Z0-9\s]/g, '').trim().replace(/\s+/g, '_') + '.pdf';
+    }
+
+    function cerrarEscaner() {
+      document.getElementById('modalEscaner').classList.add('hidden');
+    }
+
+    async function agregarFotosEscaner(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      state.scanDirectPdf = null;
+      document.getElementById('scanPdfDirectoBox').classList.add('hidden');
+
+      mostrarLoader('Optimizando foto...');
+      try {
+        for (const file of files) {
+          const dataUrl = await comprimirImagen(file, 1400, 0.78);
+          state.scanImages.push(dataUrl);
+        }
+        renderThumbsEscaner();
+      } finally {
+        ocultarLoader();
+        event.target.value = '';
+      }
+    }
+
+    function renderThumbsEscaner() {
+      const cont = document.getElementById('scanThumbs');
+      cont.innerHTML = state.scanImages.map((img, i) => `
+        <div class="scan-thumb">
+          <img src="${img}" alt="Hoja ${i+1}" />
+          <button type="button" onclick="quitarFotoEscaner(${i})">×</button>
+        </div>
+      `).join('');
+    }
+
+    function quitarFotoEscaner(idx) {
+      state.scanImages.splice(idx, 1);
+      renderThumbsEscaner();
+    }
+
+    function seleccionarPdfDirecto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 9 * 1024 * 1024) {
+        mostrarToast('El PDF supera 9 MB. Comprimilo o sacale foto con el escáner.', true);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.scanImages = [];
+        renderThumbsEscaner();
+        state.scanDirectPdf = { nombre: file.name, mimeType: 'application/pdf', base64: reader.result };
+        document.getElementById('scanNombreArchivo').value = file.name;
+        const box = document.getElementById('scanPdfDirectoBox');
+        box.textContent = '📄 PDF listo para subir: ' + file.name;
+        box.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    async function confirmarEscaner() {
+      let archivoFinal = null;
+      let nombre = document.getElementById('scanNombreArchivo').value.trim() || 'Documento.pdf';
+      if (!nombre.toLowerCase().endsWith('.pdf')) nombre += '.pdf';
+
+      if (state.scanDirectPdf) {
+        archivoFinal = { ...state.scanDirectPdf, nombre };
+      } else if (state.scanImages.length > 0) {
+        mostrarLoader('Armando PDF de ' + state.scanImages.length + ' hoja(s)...');
+        try {
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+          for (let i = 0; i < state.scanImages.length; i++) {
+            if (i > 0) pdf.addPage();
+            const dims = await obtenerDimensionesImg(state.scanImages[i]);
+            const pageW = 190, pageH = 277;
+            const ratio = Math.min(pageW / dims.w, pageH / dims.h);
+            const w = dims.w * ratio, h = dims.h * ratio;
+            const x = (210 - w) / 2, y = (297 - h) / 2;
+            pdf.addImage(state.scanImages[i], 'JPEG', x, y, w, h, undefined, 'FAST');
+          }
+          const base64Pdf = pdf.output('datauristring');
+          archivoFinal = { nombre, mimeType: 'application/pdf', base64: base64Pdf };
+        } finally {
+          ocultarLoader();
+        }
+      } else {
+        mostrarToast('Sacá al menos una foto o elegí un archivo PDF.', true);
+        return;
+      }
+
+      cerrarEscaner();
+
+      // Si era un documento faltante pedido por la abogada, subir directo
+      if (state.scanTarget === 'docPedido' && state.scanDocId) {
+        try {
+          const res = await api('clienteSubirDocumentoPedido', {
+            idDoc: state.scanDocId,
+            archivo: archivoFinal
+          }, 'Subiendo documento a tu carpeta...');
+          mostrarToast(res.mensaje);
+          cargarDashboard();
+          if (state.expActual && !document.getElementById('secDetalleExp').classList.contains('hidden')) {
+            abrirExpediente(state.expActual.expediente.idExp);
+          }
+        } catch (err) {}
+        return;
+      }
+
+      // Guardar en buffer temporal del formulario correspondiente
+      state.archivosTemp[state.scanTarget] = archivoFinal;
+      if (state.scanTarget === 'registro') {
+        document.getElementById('regArchivoInfo').textContent = '✅ Listo: ' + archivoFinal.nombre;
+      } else if (state.scanTarget === 'aporte') {
+        document.getElementById('apArchivoInfo').textContent = '✅ Listo: ' + archivoFinal.nombre;
+      } else if (state.scanTarget === 'comprobante') {
+        document.getElementById('compArchivoInfo').textContent = '✅ Listo: ' + archivoFinal.nombre;
+      } else if (state.scanTarget === 'chat') {
+        const el = document.getElementById('chatAdjInfo');
+        el.textContent = '📎 Adjunto listo para enviar: ' + archivoFinal.nombre;
+        el.classList.remove('hidden');
+      }
+    }
+
+    function comprimirImagen(file, maxSide, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+              else { w = Math.round(w * maxSide / h); h = maxSide; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function obtenerDimensionesImg(src) {
+      return new Promise(resolve => {
+        const i = new Image();
+        i.onload = () => resolve({ w: i.width, h: i.height });
+        i.src = src;
+      });
+    }
+
+    // ==================== DESCARGA SEGURA DE DRIVE PRIVADO ====================
+    async function verArchivoSeguro(url) {
+      try {
+        const res = await api('obtenerArchivo', { url }, 'Descargando documento seguro...');
+        const bin = atob(res.base64);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        const blob = new Blob([arr], { type: res.mimeType || 'application/pdf' });
+        const blobUrl = URL.createObjectURL(blob);
+        const win = window.open(blobUrl, '_blank');
+        if (!win) {
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = res.nombre || 'documento.pdf';
+          a.click();
+        }
+      } catch (err) {}
+    }
+
+    // ==================== CAMBIAR PIN FIJO ====================
+    function abrirModalPin() {
+      document.getElementById('pinActual').value = '';
+      document.getElementById('pinNuevo').value = '';
+      document.getElementById('modalPin').classList.remove('hidden');
+    }
+
+    async function cambiarPinFijo(e) {
+      e.preventDefault();
+      try {
+        const res = await api('clienteCambiarPin', {
+          pinActual: document.getElementById('pinActual').value,
+          pinNuevo: document.getElementById('pinNuevo').value
+        }, 'Actualizando tu PIN...');
+        cerrarModal('modalPin');
+        mostrarToast(res.mensaje);
+      } catch (err) {}
+    }
+
+    // ==================== UTILIDADES UI ====================
+    function cerrarModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function mostrarLoader(txt) {
+      document.getElementById('loaderTxt').textContent = txt || 'Procesando...';
+      document.getElementById('loader').classList.remove('hidden');
+    }
+    function ocultarLoader() { document.getElementById('loader').classList.add('hidden'); }
+    let toastTimer;
+    function mostrarToast(msg, esError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast ' + (esError ? 'error' : 'ok');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 3800);
+    }
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function escAttr(s) { return esc(s).replace(/\\/g, '\\\\'); }
+    function formatearPlata(n) {
+      return '$' + Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+  </script>
+</body>
+</html>

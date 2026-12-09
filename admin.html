@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin — Estudio Jurídico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #0f172a;
+      --primary-2: #1e293b;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .hidden { display: none !important; }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 14px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.14);
+    }
+    .topbar-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      display: grid; place-items: center; font-size: 20px;
+    }
+    .brand h1 { font-size: 16px; font-weight: 700; }
+    .brand small { font-size: 12px; color: #cbd5e1; display: block; }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 18px 14px 80px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 16px; font-weight: 700; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+
+    /* Login */
+    .login-box { max-width: 400px; margin: 56px auto; text-align: center; }
+
+    /* Forms */
+    .field { margin-bottom: 12px; text-align: left; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-family: inherit; font-size: 14px;
+      background: #fff; color: var(--text); outline: none;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: 10px; border: none;
+      font-family: inherit; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; transition: .18s; text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-2); }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-blue:hover { background: #1d4ed8; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-top { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    /* Nav */
+    .nav-pills {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .nav-pills::-webkit-scrollbar { display: none; }
+    .nav-pill {
+      white-space: nowrap; border: 1.5px solid var(--border); background: #fff;
+      color: #334155; padding: 9px 14px; border-radius: 999px; font-size: 13.5px;
+      font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .nav-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .badge-count {
+      background: #ef4444; color: #fff; font-size: 11px; font-weight: 700;
+      padding: 1px 6px; border-radius: 999px;
+    }
+
+    /* KPIs */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .kpi {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; box-shadow: var(--shadow);
+    }
+    .kpi small { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+    .kpi strong { font-size: 22px; color: var(--primary); }
+
+    /* Tags */
+    .tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+    .tag-blue { background: var(--blue-soft); color: #1d4ed8; }
+    .tag-green { background: var(--green-soft); color: #15803d; }
+    .tag-amber { background: var(--accent-soft); color: #b45309; }
+    .tag-red { background: var(--red-soft); color: #b91c1c; }
+    .tag-purple { background: var(--purple-soft); color: #6d28d9; }
+    .tag-gray { background: #f1f5f9; color: #475569; }
+
+    /* Item rows */
+    .row-item {
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 14px;
+      margin-bottom: 10px; background: #fff;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+    }
+    .row-item:hover { border-color: #cbd5e1; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    /* Subtabs */
+    .subtabs { display: flex; gap: 4px; border-bottom: 1.5px solid var(--border); margin: 14px 0; overflow-x: auto; }
+    .subtab {
+      border: none; background: none; padding: 9px 13px; font-weight: 600;
+      font-size: 13px; color: var(--muted); cursor: pointer;
+      border-bottom: 2.5px solid transparent; white-space: nowrap;
+    }
+    .subtab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* Timeline */
+    .timeline { position: relative; padding-left: 18px; border-left: 2px solid #cbd5e1; margin-top: 12px; }
+    .tl-item {
+      position: relative; background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 11px;
+    }
+    .tl-item::before {
+      content: ''; position: absolute; left: -25px; top: 16px;
+      width: 12px; height: 12px; border-radius: 50%; background: var(--blue);
+      border: 2px solid #fff; box-shadow: 0 0 0 2px #cbd5e1;
+    }
+    .tl-item.origen-Cliente::before { background: var(--green); }
+    .tl-item.origen-Contraparte::before { background: var(--red); }
+
+    /* Private Notes Box */
+    .private-banner {
+      background: #fefce8; border: 1.5px dashed #eab308; color: #854d0e;
+      border-radius: 12px; padding: 11px 14px; font-size: 13px; margin-bottom: 14px;
+    }
+    .obs-card {
+      background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px;
+      padding: 12px; margin-bottom: 9px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+
+    /* Chat */
+    .chat-layout { display: grid; grid-template-columns: 280px 1fr; gap: 14px; }
+    @media (max-width: 780px) { .chat-layout { grid-template-columns: 1fr; } }
+    .chat-clients {
+      max-height: 460px; overflow-y: auto; border: 1px solid var(--border);
+      border-radius: 12px; background: #fff;
+    }
+    .chat-cli-item {
+      padding: 11px 13px; border-bottom: 1px solid var(--border); cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .chat-cli-item:hover { background: #f8fafc; }
+    .chat-cli-item.active { background: var(--blue-soft); border-left: 3.5px solid var(--blue); }
+    .chat-box {
+      height: 360px; overflow-y: auto; background: #f8fafc;
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px;
+    }
+    .msg { max-width: 82%; padding: 10px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.45; }
+    .msg-Abogada { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+    .msg-Cliente { align-self: flex-start; background: #fff; color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .msg-meta { font-size: 11px; opacity: 0.72; margin-top: 4px; display: block; }
+
+    /* Modal & Scanner */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.62);
+      display: flex; align-items: center; justify-content: center;
+      padding: 14px; z-index: 90; backdrop-filter: blur(2px);
+    }
+    .modal {
+      background: #fff; border-radius: 16px; max-width: 560px; width: 100%;
+      max-height: 92vh; overflow-y: auto; padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .scan-thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+    .scan-thumb {
+      position: relative; width: 76px; height: 96px; border-radius: 8px;
+      overflow: hidden; border: 1.5px solid var(--border);
+    }
+    .scan-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .scan-thumb button {
+      position: absolute; top: 3px; right: 3px; background: rgba(185,28,28,0.9);
+      color: #fff; border: none; width: 20px; height: 20px; border-radius: 50%;
+      font-size: 12px; cursor: pointer;
+    }
+
+    /* IA Result */
+    .ia-output {
+      background: var(--purple-soft); border: 1.5px solid #ddd6fe; border-radius: 12px;
+      padding: 14px; font-size: 13.5px; white-space: pre-wrap; margin-top: 12px; color: #2e1065;
+    }
+
+    /* Loader & Toast */
+    .loader-bg {
+      position: fixed; inset: 0; background: rgba(255,255,255,0.78);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 120; gap: 10px;
+    }
+    .spinner {
+      width: 38px; height: 38px; border: 4px solid #cbd5e1;
+      border-top-color: var(--primary); border-radius: 50%; animation: spin .75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 10px;
+      font-size: 13.5px; font-weight: 500; z-index: 150;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25); max-width: 92vw; text-align: center;
+    }
+    .toast.error { background: var(--red); }
+    .toast.ok { background: var(--green); }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">⚖️</div>
+        <div>
+          <h1 id="hdrEstudio">Estudio Jurídico</h1>
+          <small>Panel de Administración Privado</small>
+        </div>
+      </div>
+      <div id="hdrActions" class="hidden" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a id="btnCarpetaRaiz" href="#" target="_blank" class="btn btn-sm btn-top hidden">📂 Google Drive</a>
+        <button class="btn btn-sm btn-top" onclick="cargarDashboard()">🔄 Actualizar</button>
+        <button class="btn btn-sm btn-top" onclick="cerrarSesion()">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== LOGIN ADMIN ==================== -->
+    <section id="vistaLogin" class="login-box">
+      <div class="card">
+        <div style="font-size:40px;margin-bottom:8px;">🔐</div>
+        <h2 style="font-size:19px;margin-bottom:6px;">Acceso de la Abogada</h2>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:18px;">
+          Ingresá tu PIN de administración para gestionar clientes, expedientes, agenda y alertas.
+        </p>
+        <form onsubmit="hacerLoginAdmin(event)">
+          <div class="field">
+            <label>PIN de Administración</label>
+            <input type="password" id="adminPinInput" inputmode="numeric" placeholder="PIN (inicial: 1234)" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Ingresar al Panel</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL PRINCIPAL ==================== -->
+    <section id="vistaPanel" class="hidden">
+
+      <!-- NAVEGACIÓN -->
+      <nav class="nav-pills">
+        <button class="nav-pill active" id="navResumen" onclick="irSeccion('resumen')">📊 Resumen</button>
+        <button class="nav-pill" id="navClientes" onclick="irSeccion('clientes')">👥 Clientes</button>
+        <button class="nav-pill" id="navExpedientes" onclick="irSeccion('expedientes')">📁 Expedientes</button>
+        <button class="nav-pill" id="navTurnos" onclick="irSeccion('turnos')">
+          📅 Turnos <span id="badgeTurnos" class="badge-count hidden">0</span>
+        </button>
+        <button class="nav-pill" id="navChats" onclick="irSeccion('chats')">
+          💬 Chats <span id="badgeChats" class="badge-count hidden">0</span>
+        </button>
+        <button class="nav-pill" id="navConfig" onclick="irSeccion('config')">⚙️ Configuración</button>
+      </nav>
+
+      <!-- ========== 1. RESUMEN / DASHBOARD ========== -->
+      <div id="secResumen">
+        <div class="kpi-grid">
+          <div class="kpi"><small>Clientes totales</small><strong id="kpiClientes">0</strong></div>
+          <div class="kpi"><small>Expedientes activos</small><strong id="kpiExps">0</strong></div>
+          <div class="kpi"><small>Vencimientos (próx. 7 días)</small><strong id="kpiVenc" style="color:var(--red);">0</strong></div>
+          <div class="kpi"><small>Docs por revisar</small><strong id="kpiDocs" style="color:var(--blue);">0</strong></div>
+          <div class="kpi"><small>Pagos por confirmar</small><strong id="kpiPagos" style="color:var(--accent);">0</strong></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">⏰ Vencimientos y Audiencias Próximas</div>
+            <div id="listaVencimientosResumen"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">📅 Turnos Pendientes y Próximos</div>
+            <div id="listaTurnosResumen"></div>
+          </div>
+        </div>
+
+        <div class="card" id="cardNuevosPendientes">
+          <div class="card-title">🆕 Nuevos Clientes Registrados (Pendientes de Revisión)</div>
+          <div id="listaClientesPendientes"></div>
+        </div>
+      </div>
+
+      <!-- ========== 2. CLIENTES ========== -->
+      <div id="secClientes" class="hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>👥 Gestión de Clientes</span>
+            <button class="btn btn-primary btn-sm" onclick="abrirModalCliente()">➕ Nuevo Cliente</button>
+          </div>
+          <div class="field">
+            <input type="text" id="buscarCliente" placeholder="Buscar por nombre, DNI o teléfono..." oninput="renderClientes()" />
+          </div>
+          <div id="listaClientes"></div>
+        </div>
+      </div>
+
+      <!-- ========== 3. EXPEDIENTES ========== -->
+      <div id="secExpedientes" class="hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>📁 Todos los Expedientes</span>
+            <button class="btn btn-primary btn-sm" onclick="abrirModalNuevoExp()">➕ Nuevo Expediente</button>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <input type="text" id="buscarExp" placeholder="Buscar por carátula, N° judicial, cliente o juzgado..." oninput="renderExpedientes()" />
+            </div>
+            <div class="field">
+              <select id="filtroEstadoExp" onchange="renderExpedientes()">
+                <option value="">Todos los estados</option>
+                <option value="Iniciado">Iniciado</option>
+                <option value="En trámite">En trámite</option>
+                <option value="Esperando respuesta">Esperando respuesta</option>
+                <option value="Audiencia fijada">Audiencia fijada</option>
+                <option value="Sentencia">Sentencia</option>
+                <option value="Finalizado">Finalizado</option>
+              </select>
+            </div>
+          </div>
+          <div id="listaExpedientes"></div>
+        </div>
+      </div>
+
+      <!-- ========== 3B. DETALLE DE EXPEDIENTE ========== -->
+      <div id="secDetalleExp" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <button class="btn btn-outline btn-sm" onclick="volverAExpedientes()">← Volver a Expedientes</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a id="detBtnDrive" href="#" target="_blank" class="btn btn-outline btn-sm hidden">📂 Carpeta Drive</a>
+            <a id="detBtnJudicial" href="#" target="_blank" class="btn btn-blue btn-sm hidden">🏛️ Portal Judicial</a>
+            <a id="detBtnWspAviso" href="#" target="_blank" class="btn btn-green btn-sm hidden">📲 Avisar actualización por WhatsApp</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+            <div>
+              <h2 id="detCaratula" style="font-size:19px;"></h2>
+              <div id="detSubtitulo" style="font-size:13px;color:var(--muted);margin-top:3px;"></div>
+              <div id="detClienteInfo" style="font-size:13px;margin-top:4px;font-weight:600;color:var(--primary);"></div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span id="detEstadoBadge" class="tag tag-blue"></span>
+              <button class="btn btn-outline btn-sm" onclick="abrirModalEditarExp()">✏️ Editar datos</button>
+            </div>
+          </div>
+
+          <div id="detVencimientoBanner" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);color:#92400e;font-size:13px;"></div>
+
+          <!-- SUBTABS EXPEDIENTE -->
+          <div class="subtabs">
+            <button class="subtab active" id="stMov" onclick="cambiarSubtabExp('mov')">📜 Movimientos</button>
+            <button class="subtab" id="stObs" onclick="cambiarSubtabExp('obs')">🔒 Observaciones Privadas</button>
+            <button class="subtab" id="stDocs" onclick="cambiarSubtabExp('docs')">📎 Documentos Pedidos</button>
+            <button class="subtab" id="stHon" onclick="cambiarSubtabExp('hon')">💳 Honorarios</button>
+            <button class="subtab" id="stIA" onclick="cambiarSubtabExp('ia')">✨ Asistente IA</button>
+          </div>
+
+          <!-- SUBTAB 1: MOVIMIENTOS -->
+          <div id="panelMov">
+            <div style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;">
+              <div style="font-weight:700;font-size:14px;margin-bottom:10px;">➕ Cargar nuevo movimiento / escrito / respuesta</div>
+              <form onsubmit="guardarMovimientoAdmin(event)">
+                <div class="grid-2">
+                  <div class="field">
+                    <label>Origen del movimiento *</label>
+                    <select id="movOrigen">
+                      <option value="Abogada">🔵 Estudio / Abogada</option>
+                      <option value="Juzgado">🔵 Juzgado / Proveído</option>
+                      <option value="Contraparte">🔴 Respuesta de la Contraparte</option>
+                      <option value="Cliente">🟢 Respuesta / Aporte del Cliente</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Título breve *</label>
+                    <input type="text" id="movTitulo" placeholder="Ej: Contestación de demanda / Cédula recibida" required />
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Detalle</label>
+                  <textarea id="movDetalle" rows="2" placeholder="Explicación o resumen del movimiento..."></textarea>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="abrirEscaner('movimiento')">📷 Escanear / Subir PDF</button>
+                    <span id="movArchivoInfo" style="font-size:12.5px;color:var(--green);font-weight:600;"></span>
+                    <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+                      <input type="checkbox" id="movVisible" checked /> Visible para el cliente
+                    </label>
+                  </div>
+                  <button type="submit" class="btn btn-blue btn-sm">Guardar movimiento</button>
+                </div>
+              </form>
+            </div>
+            <div id="detTimeline" class="timeline"></div>
+          </div>
+
+          <!-- SUBTAB 2: OBSERVACIONES PRIVADAS (EXCLUSIVO ABOGADA) -->
+          <div id="panelObs" class="hidden">
+            <div class="private-banner">
+              🔒 <b>Espacio 100% privado del estudio.</b> El cliente <b>NUNCA</b> tiene acceso a esta bitácora ni a las notas internas. Ideal para dejar constancia de desacuerdos del cliente, estrategias o datos de la contraparte.
+            </div>
+
+            <div class="grid-2" style="margin-bottom:14px;">
+              <div style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px;">
+                <small style="color:var(--muted);font-weight:600;">Abogado / Parte Contraparte</small>
+                <div id="detContraparteTxt" style="font-size:13.5px;margin-top:4px;"></div>
+              </div>
+              <div style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px;">
+                <small style="color:var(--muted);font-weight:600;">Notas generales internas</small>
+                <div id="detNotasPrivTxt" style="font-size:13.5px;margin-top:4px;white-space:pre-wrap;"></div>
+              </div>
+            </div>
+
+            <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:14px;margin-bottom:14px;">
+              <div style="font-weight:700;font-size:14px;color:#854d0e;margin-bottom:10px;">📝 Agregar nueva observación privada con fecha</div>
+              <form onsubmit="guardarObservacionPrivada(event)">
+                <div class="grid-2">
+                  <div class="field">
+                    <label>Fecha del hecho *</label>
+                    <input type="date" id="obsFecha" required />
+                  </div>
+                  <div class="field" style="display:flex;align-items:flex-end;">
+                    <span style="font-size:12px;color:#92400e;">Se guarda con fecha y hora exacta de registro.</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Observación privada *</label>
+                  <textarea id="obsTexto" rows="3" placeholder="Ej: El cliente no estuvo de acuerdo con la propuesta de acuerdo económico ofrecida por la contraparte y pidió continuar..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-amber btn-sm">🔒 Guardar observación privada</button>
+              </form>
+            </div>
+
+            <div id="detListaObs"></div>
+          </div>
+
+          <!-- SUBTAB 3: DOCUMENTOS PEDIDOS -->
+          <div id="panelDocs" class="hidden">
+            <form onsubmit="pedirDocumentoCliente(event)" style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+              <input type="text" id="docDescPedido" style="flex:1;min-width:220px;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;" placeholder="Ej: Últimos 3 recibos de sueldo / Partida de nacimiento..." required />
+              <button type="submit" class="btn btn-primary btn-sm">➕ Pedir al cliente</button>
+            </form>
+            <div id="detListaDocs"></div>
+          </div>
+
+          <!-- SUBTAB 4: HONORARIOS -->
+          <div id="panelHon" class="hidden">
+            <div class="kpi-grid">
+              <div class="kpi"><small>Total Acordado</small><strong id="honAcordado">$0</strong></div>
+              <div class="kpi"><small>Cobrado Confirmado</small><strong id="honPagado" style="color:var(--green);">$0</strong></div>
+              <div class="kpi"><small>Saldo Pendiente</small><strong id="honSaldo" style="color:var(--accent);">$0</strong></div>
+            </div>
+
+            <form onsubmit="guardarHonorarioAdmin(event)" style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;">
+              <div class="grid-3">
+                <div class="field">
+                  <label>Tipo</label>
+                  <select id="honTipo">
+                    <option value="Acordado">Presupuesto / Honorario Acordado</option>
+                    <option value="Pago">Pago Recibido (Efectivo / Transf.)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Concepto *</label>
+                  <input type="text" id="honConcepto" placeholder="Ej: Honorarios etapa inicial / Cuota 1" required />
+                </div>
+                <div class="field">
+                  <label>Monto ($) *</label>
+                  <input type="number" id="honMonto" min="1" step="0.01" placeholder="Ej: 150000" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-green btn-sm">➕ Registrar en Honorarios</button>
+            </form>
+
+            <div id="detListaHon"></div>
+          </div>
+
+          <!-- SUBTAB 5: ASISTENTE IA -->
+          <div id="panelIA" class="hidden">
+            <div class="grid-2">
+              <div style="border:1px solid var(--border);border-radius:12px;padding:14px;">
+                <div style="font-weight:700;margin-bottom:6px;">🧠 Resumen Ejecutivo del Expediente</div>
+                <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
+                  Lee movimientos, chats recientes y tus observaciones privadas para darte un resumen rápido antes de una audiencia o reunión.
+                </p>
+                <button class="btn btn-purple btn-sm" onclick="usarIA('resumir_caso')">✨ Generar resumen del caso</button>
+              </div>
+              <div style="border:1px solid var(--border);border-radius:12px;padding:14px;">
+                <div style="font-weight:700;margin-bottom:6px;">🗣️ Traducir proveído para el cliente</div>
+                <textarea id="iaTextoJudicial" rows="3" style="width:100%;padding:9px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:13px;margin-bottom:8px;" placeholder="Pegá acá un texto judicial técnico para pasarlo a un mensaje claro..."></textarea>
+                <button class="btn btn-purple btn-sm" onclick="usarIA('explicar_cliente')">✨ Redactar mensaje claro</button>
+              </div>
+            </div>
+            <div id="iaResultadoBox" class="hidden">
+              <div id="iaResultadoTxt" class="ia-output"></div>
+              <div style="margin-top:8px;display:flex;gap:8px;">
+                <button class="btn btn-outline btn-sm" onclick="copiarTextoIA()">📋 Copiar texto</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== 4. TURNOS ========== -->
+      <div id="secTurnos" class="hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>📅 Agenda de Turnos (Sincronizada con Google Calendar)</span>
+            <button class="btn btn-primary btn-sm" onclick="abrirModalTurnoManual()">➕ Agendar Turno Manual</button>
+          </div>
+          <div id="listaTurnosAdmin"></div>
+        </div>
+      </div>
+
+      <!-- ========== 5. CHATS CON CLIENTES ========== -->
+      <div id="secChats" class="hidden">
+        <div class="card">
+          <div class="card-title">💬 Memoria de Chats por Cliente</div>
+          <div class="chat-layout">
+            <div class="chat-clients" id="listaClientesChat"></div>
+            <div>
+              <div id="chatHeaderAdmin" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                <strong id="chatClienteNombreSel">Seleccioná un cliente</strong>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <select id="chatExpFiltroAdmin" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:12.5px;" onchange="cargarChatClienteAdmin()">
+                    <option value="">Todos los mensajes</option>
+                    <option value="GENERAL">Generales</option>
+                  </select>
+                  <a id="btnWspChatAviso" href="#" target="_blank" class="btn btn-green btn-sm hidden">📲 Avisar por WhatsApp</a>
+                </div>
+              </div>
+              <div id="chatBoxAdmin" class="chat-box">
+                <div style="margin:auto;color:var(--muted);font-size:13.5px;">Elegí un cliente a la izquierda para ver todo el historial de mensajes.</div>
+              </div>
+              <form id="formChatAdmin" class="hidden" onsubmit="enviarChatAdmin(event)">
+                <div id="chatAdjInfoAdmin" class="hidden" style="font-size:12.5px;color:var(--green);font-weight:600;margin-bottom:6px;"></div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <button type="button" class="btn btn-outline" onclick="abrirEscaner('chat')">📎</button>
+                  <input type="text" id="chatInputAdmin" style="flex:1;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;" placeholder="Escribí tu respuesta al cliente..." />
+                  <button type="submit" class="btn btn-primary">Enviar</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== 6. CONFIGURACIÓN ========== -->
+      <div id="secConfig" class="hidden">
+        <div class="card">
+          <div class="card-title">⚙️ Configuración del Estudio</div>
+          <form onsubmit="guardarConfiguracion(event)">
+            <div class="grid-2">
+              <div class="field">
+                <label>Nombre del Estudio Jurídico</label>
+                <input type="text" id="cfgNombre" required />
+              </div>
+              <div class="field">
+                <label>WhatsApp del Estudio (con código país, ej: 5493875123456)</label>
+                <input type="text" id="cfgWsp" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Email para Alertas Diarias (8:00 AM)</label>
+                <input type="email" id="cfgEmail" />
+              </div>
+              <div class="field">
+                <label>Duración de cada turno (minutos)</label>
+                <input type="number" id="cfgDuracion" min="15" max="120" value="30" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Horarios disponibles (separados por coma)</label>
+                <input type="text" id="cfgHorarios" placeholder="09:00,09:30,10:00,16:00,17:00" />
+              </div>
+              <div class="field">
+                <label>Días de atención (1=Lun, 2=Mar, 3=Mié, 4=Jue, 5=Vie, 6=Sáb)</label>
+                <input type="text" id="cfgDias" placeholder="1,2,3,4,5" />
+              </div>
+            </div>
+            <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+            <div class="grid-2">
+              <div class="field">
+                <label>API Key de Gemini (opcional, gratuita en aistudio.google.com)</label>
+                <input type="password" id="cfgGemini" placeholder="Dejar vacío para mantener la actual" />
+                <small id="cfgGeminiEstado" style="color:var(--muted);"></small>
+              </div>
+              <div class="field">
+                <label>Cambiar PIN de Administración (opcional)</label>
+                <input type="password" id="cfgNuevoPin" inputmode="numeric" minlength="4" maxlength="8" placeholder="Dejar vacío si no querés cambiarlo" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">💾 Guardar Configuración</button>
+          </form>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ==================== MODAL CLIENTE (NUEVO / EDITAR) ==================== -->
+  <div id="modalCliente" class="modal-bg hidden">
+    <div class="modal">
+      <div class="card-title">
+        <span id="modalCliTitulo">➕ Nuevo Cliente</span>
+        <button class="btn btn-outline btn-sm" onclick="cerrarModal('modalCliente')">✕</button>
+      </div>
+      <form onsubmit="guardarCliente(event)">
+        <input type="hidden" id="cliIdEdit" />
+        <div class="grid-2">
+          <div class="field">
+            <label>DNI (sin puntos) *</label>
+            <input type="text" id="cliDni" inputmode="numeric" required />
+          </div>
+          <div class="field">
+            <label>WhatsApp / Teléfono</label>
+            <input type="tel" id="cliTel" placeholder="Ej: 3875123456" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Nombre y Apellido completo *</label>
+          <input type="text" id="cliNombre" required />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="cliEmail" />
+          </div>
+          <div class="field" id="cliPinWrap">
+            <label>PIN fijo inicial (si queda vacío usa últimos 4 del DNI)</label>
+            <input type="text" id="cliPin" inputmode="numeric" maxlength="8" placeholder="4 a 8 dígitos" />
+          </div>
+          <div class="field hidden" id="cliEstadoWrap">
+            <label>Estado de la cuenta</label>
+            <select id="cliEstado">
+              <option value="Activo">Activo</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Inactivo">Inactivo</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" id="cliConsultaWrap">
+          <label>Motivo / Consulta inicial</label>
+          <textarea id="cliConsulta" rows="2"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Guardar Cliente</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL EXPEDIENTE (NUEVO / EDITAR) ==================== -->
+  <div id="modalExp" class="modal-bg hidden">
+    <div class="modal">
+      <div class="card-title">
+        <span id="modalExpTitulo">📁 Nuevo Expediente</span>
+        <button class="btn btn-outline btn-sm" onclick="cerrarModal('modalExp')">✕</button>
+      </div>
+      <form onsubmit="guardarExpediente(event)">
+        <input type="hidden" id="expIdEdit" />
+        <div class="field" id="expClienteWrap">
+          <label>Cliente *</label>
+          <select id="expIdCliente" required></select>
+        </div>
+        <div class="field">
+          <label>Carátula del Expediente *</label>
+          <input type="text" id="expCaratula" placeholder="Ej: Pérez, Juan c/ Empresa S.A. s/ Despido" required />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>N° de Expediente Judicial</label>
+            <input type="text" id="expNro" placeholder="Ej: EXP-12345/26" />
+          </div>
+          <div class="field">
+            <label>Fuero</label>
+            <select id="expFuero">
+              <option>Civil y Comercial</option>
+              <option>Laboral</option>
+              <option>Familia</option>
+              <option>Penal</option>
+              <option>Contencioso Administrativo</option>
+              <option>Previsional / ANSES</option>
+              <option>Extrajudicial / Mediación</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Juzgado / Tribunal</label>
+            <input type="text" id="expJuzgado" placeholder="Ej: Juzgado Civil 3ra Nom." />
+          </div>
+          <div class="field">
+            <label>Estado visual (lo ve el cliente)</label>
+            <select id="expEstado">
+              <option value="Iniciado">Iniciado</option>
+              <option value="En trámite">En trámite</option>
+              <option value="Esperando respuesta">Esperando respuesta</option>
+              <option value="Audiencia fijada">Audiencia fijada</option>
+              <option value="Sentencia">Sentencia</option>
+              <option value="Finalizado">Finalizado</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Próximo Vencimiento / Audiencia</label>
+            <input type="date" id="expVencFecha" />
+          </div>
+          <div class="field">
+            <label>Descripción de esa fecha</label>
+            <input type="text" id="expVencDesc" placeholder="Ej: Audiencia de conciliación 10hs" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Link directo al Portal Judicial (IURIX / Mesa Virtual)</label>
+          <input type="url" id="expLinkJud" placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label>🔒 Abogado / Datos de la Contraparte (Solo Abogada)</label>
+          <input type="text" id="expContraparte" placeholder="Ej: Dr. Gómez - Mat. 4512 - Tel: 387..." />
+        </div>
+        <div class="field">
+          <label>🔒 Notas Privadas Generales (Solo Abogada)</label>
+          <textarea id="expNotasPriv" rows="2" placeholder="Estrategia del caso, recordatorios internos..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Guardar Expediente</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL TURNO MANUAL ==================== -->
+  <div id="modalTurnoManual" class="modal-bg hidden">
+    <div class="modal">
+      <div class="card-title">
+        <span>📅 Agendar Turno Manual</span>
+        <button class="btn btn-outline btn-sm" onclick="cerrarModal('modalTurnoManual')">✕</button>
+      </div>
+      <form onsubmit="guardarTurnoManual(event)">
+        <div class="field">
+          <label>Cliente registrado (o dejar en "Otro")</label>
+          <select id="tmCliente" onchange="document.getElementById('tmNombreWrap').classList.toggle('hidden', !!this.value)"></select>
+        </div>
+        <div class="field" id="tmNombreWrap">
+          <label>Nombre de la persona</label>
+          <input type="text" id="tmNombreManual" placeholder="Ej: Consulta nueva - María López" />
+        </div>
+        <div class="grid-3">
+          <div class="field"><label>Fecha *</label><input type="date" id="tmFecha" required /></div>
+          <div class="field"><label>Hora *</label><input type="time" id="tmHora" required /></div>
+          <div class="field">
+            <label>Modalidad</label>
+            <select id="tmModalidad"><option>Presencial</option><option>Virtual</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Motivo *</label>
+          <input type="text" id="tmMotivo" placeholder="Ej: Firma de poder / Audiencia" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Agendar y sincronizar con Calendar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL ESCÁNER MULTIPÁGINA ==================== -->
+  <div id="modalEscaner" class="modal-bg hidden">
+    <div class="modal">
+      <div class="card-title">
+        <span>📷 Escáner / Subir Documento</span>
+        <button class="btn btn-outline btn-sm" onclick="cerrarModal('modalEscaner')">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
+        Sacale foto a 1 o varias hojas para unirlas en un solo PDF liviano, o subí un PDF directo.
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <label class="btn btn-blue btn-sm" style="cursor:pointer;">
+          📸 Cámara
+          <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="agregarFotosEscaner(event)" />
+        </label>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+          🖼️ Galería
+          <input type="file" accept="image/*" multiple style="display:none;" onchange="agregarFotosEscaner(event)" />
+        </label>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+          📄 Subir PDF
+          <input type="file" accept="application/pdf" style="display:none;" onchange="seleccionarPdfDirecto(event)" />
+        </label>
+      </div>
+      <div id="scanPdfBox" class="hidden" style="padding:10px;background:var(--green-soft);border-radius:10px;font-size:13px;color:var(--green);margin-bottom:10px;"></div>
+      <div id="scanThumbs" class="scan-thumbs"></div>
+      <div class="field">
+        <label>Nombre del archivo</label>
+        <input type="text" id="scanNombreArchivo" value="Documento_Estudio.pdf" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="cerrarModal('modalEscaner')">Cancelar</button>
+        <button type="button" class="btn btn-green" onclick="confirmarEscaner()">✅ Usar archivo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADER & TOAST -->
+  <div id="loader" class="loader-bg hidden">
+    <div class="spinner"></div>
+    <div id="loaderTxt" style="font-size:13.5px;font-weight:600;color:var(--primary);">Procesando...</div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN: PEGÁ ACÁ LA MISMA URL /exec DE TU APPS SCRIPT
+    // =========================================================================
+    const API_URL = 'PEGAR_AQUI_TU_URL_DE_APPS_SCRIPT_EXEC';
+
+    let state = {
+      token: localStorage.getItem('adm_token') || '',
+      data: null,
+      expActual: null,
+      chatClienteId: null,
+      archivosTemp: { movimiento: null, chat: null },
+      scanTarget: null,
+      scanImages: [],
+      scanDirectPdf: null
+    };
+
+    async function api(action, payload = {}, textoLoader = 'Cargando...') {
+      if (API_URL.includes('PEGAR_AQUI')) {
+        mostrarToast('Falta pegar la URL /exec de Apps Script en API_URL.', true);
+        throw new Error('Falta API_URL');
+      }
+      mostrarLoader(textoLoader);
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, payload, token: state.token })
+        });
+        const json = await res.json();
+        if (json.authError) {
+          cerrarSesion();
+          mostrarToast('Sesión expirada. Ingresá nuevamente.', true);
+          throw new Error('Auth expired');
+        }
+        if (!json.ok) {
+          mostrarToast(json.error || 'Error en la operación.', true);
+          throw new Error(json.error || 'Error API');
+        }
+        return json;
+      } finally {
+        ocultarLoader();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('obsFecha').value = hoyISO();
+      if (state.token) cargarDashboard();
+    });
+
+    async function hacerLoginAdmin(e) {
+      e.preventDefault();
+      try {
+        const res = await api('loginAdmin', { pin: document.getElementById('adminPinInput').value }, 'Verificando PIN...');
+        state.token = res.token;
+        localStorage.setItem('adm_token', res.token);
+        document.getElementById('adminPinInput').value = '';
+        cargarDashboard();
+      } catch (err) {}
+    }
+
+    function cerrarSesion() {
+      state.token = '';
+      state.data = null;
+      localStorage.removeItem('adm_token');
+      document.getElementById('vistaPanel').classList.add('hidden');
+      document.getElementById('hdrActions').classList.add('hidden');
+      document.getElementById('vistaLogin').classList.remove('hidden');
+    }
+
+    // ==================== DASHBOARD GENERAL ====================
+    async function cargarDashboard() {
+      try {
+        const res = await api('adminDashboard', {}, 'Actualizando estudio...');
+        state.data = res.data;
+
+        document.getElementById('vistaLogin').classList.add('hidden');
+        document.getElementById('vistaPanel').classList.remove('hidden');
+        document.getElementById('hdrActions').classList.remove('hidden');
+        document.getElementById('hdrEstudio').textContent = res.data.nombreEstudio || 'Estudio Jurídico';
+        document.title = 'Admin — ' + (res.data.nombreEstudio || 'Estudio Jurídico');
+
+        const btnDrive = document.getElementById('btnCarpetaRaiz');
+        if (res.data.linkCarpetaRaiz) {
+          btnDrive.href = res.data.linkCarpetaRaiz;
+          btnDrive.classList.remove('hidden');
+        }
+
+        renderResumen();
+        renderClientes();
+        renderExpedientes();
+        renderTurnosAdmin();
+        renderListaClientesChat();
+      } catch (err) {}
+    }
+
+    function irSeccion(sec) {
+      ['secResumen', 'secClientes', 'secExpedientes', 'secDetalleExp', 'secTurnos', 'secChats', 'secConfig']
+        .forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['navResumen', 'navClientes', 'navExpedientes', 'navTurnos', 'navChats', 'navConfig']
+        .forEach(id => document.getElementById(id).classList.remove('active'));
+
+      const map = {
+        resumen: ['secResumen', 'navResumen'],
+        clientes: ['secClientes', 'navClientes'],
+        expedientes: ['secExpedientes', 'navExpedientes'],
+        turnos: ['secTurnos', 'navTurnos'],
+        chats: ['secChats', 'navChats'],
+        config: ['secConfig', 'navConfig']
+      };
+      document.getElementById(map[sec][0]).classList.remove('hidden');
+      document.getElementById(map[sec][1]).classList.add('active');
+      if (sec === 'config') cargarConfiguracion();
+    }
+
+    function renderResumen() {
+      const d = state.data;
+      const hoy = new Date(); hoy.setHours(0,0,0,0);
+      const en7 = new Date(hoy.getTime() + 7 * 86400000);
+
+      const activos = d.expedientes.filter(e => e.estadoVisual !== 'Finalizado');
+      const vencs = activos.filter(e => {
+        if (!e.proximoVencimiento) return false;
+        const f = new Date(e.proximoVencimiento + 'T00:00:00');
+        return !isNaN(f) && f <= en7;
+      }).sort((a,b) => a.proximoVencimiento.localeCompare(b.proximoVencimiento));
+
+      document.getElementById('kpiClientes').textContent = d.clientes.length;
+      document.getElementById('kpiExps').textContent = activos.length;
+      document.getElementById('kpiVenc').textContent = vencs.length;
+      document.getElementById('kpiDocs').textContent = d.docsPorRevisar || 0;
+      document.getElementById('kpiPagos').textContent = d.pagosPorConfirmar || 0;
+
+      // Badges nav
+      const turnosPend = d.turnos.filter(t => t.estado === 'Pendiente').length;
+      const bTur = document.getElementById('badgeTurnos');
+      bTur.textContent = turnosPend; bTur.classList.toggle('hidden', turnosPend === 0);
+
+      const totalNoLeidos = Object.values(d.noLeidosPorCliente || {}).reduce((a,b) => a+b, 0);
+      const bChat = document.getElementById('badgeChats');
+      bChat.textContent = totalNoLeidos; bChat.classList.toggle('hidden', totalNoLeidos === 0);
+
+      // Vencimientos
+      const contV = document.getElementById('listaVencimientosResumen');
+      if (vencs.length === 0) {
+        contV.innerHTML = '<p style="font-size:13px;color:var(--muted);">Sin vencimientos en los próximos 7 días.</p>';
+      } else {
+        contV.innerHTML = vencs.map(e => {
+          const dias = Math.round((new Date(e.proximoVencimiento + 'T00:00:00') - hoy) / 86400000);
+          const cls = dias <= 0 ? 'tag-red' : 'tag-amber';
+          const lbl = dias < 0 ? 'VENCIDO (' + Math.abs(dias) + 'd)' : (dias === 0 ? 'HOY' : 'En ' + dias + ' días');
+          return `
+            <div class="row-item" style="cursor:pointer;" onclick="abrirExpedienteAdmin('${e.idExp}')">
+              <div>
+                <span class="tag ${cls}" style="margin-bottom:4px;">${lbl} · ${esc(e.proximoVencimiento)}</span>
+                <div style="font-weight:700;font-size:14px;">${esc(e.caratula)}</div>
+                <div style="font-size:12.5px;color:var(--muted);">${esc(e.nombreCliente)} · ${esc(e.descripcionVencimiento || 'Revisar plazo')}</div>
+              </div>
+              <span style="color:var(--blue);font-size:13px;font-weight:600;">Abrir →</span>
+            </div>`;
+        }).join('');
+      }
+
+      // Turnos próximos
+      const hoyStr = hoyISO();
+      const proxTurnos = d.turnos.filter(t => t.estado !== 'Cancelado' && t.estado !== 'Realizado' && t.fecha >= hoyStr).slice(0, 6);
+      const contT = document.getElementById('listaTurnosResumen');
+      if (proxTurnos.length === 0) {
+        contT.innerHTML = '<p style="font-size:13px;color:var(--muted);">No hay turnos pendientes próximos.</p>';
+      } else {
+        contT.innerHTML = proxTurnos.map(t => `
+          <div class="row-item">
+            <div>
+              <div style="font-weight:700;font-size:13.5px;">${esc(t.fecha)} · ${esc(t.hora)} hs (${esc(t.modalidad)})</div>
+              <div style="font-size:13px;">${esc(t.nombreCliente)} — <span style="color:var(--muted);">${esc(t.motivo)}</span></div>
+            </div>
+            <div class="row-actions">
+              <span class="tag ${t.estado === 'Confirmado' ? 'tag-green' : 'tag-amber'}">${esc(t.estado)}</span>
+              ${t.estado === 'Pendiente' ? `<button class="btn btn-green btn-sm" onclick="cambiarEstadoTurno('${t.idTurno}','Confirmado')">✓ Confirmar</button>` : ''}
+            </div>
+          </div>`).join('');
+      }
+
+      // Clientes pendientes de revisión
+      const pendientes = d.clientes.filter(c => c.estado === 'Pendiente');
+      const cardPend = document.getElementById('cardNuevosPendientes');
+      cardPend.classList.toggle('hidden', pendientes.length === 0);
+      document.getElementById('listaClientesPendientes').innerHTML = pendientes.map(c => `
+        <div class="row-item">
+          <div>
+            <div style="font-weight:700;">${esc(c.nombre)} <span style="font-weight:400;color:var(--muted);">(DNI ${esc(c.dni)})</span></div>
+            <div style="font-size:13px;color:#334155;margin-top:3px;">📋 ${esc(c.consultaInicial || 'Sin consulta detallada')}</div>
+          </div>
+          <div class="row-actions">
+            ${c.linkCarpeta ? `<a href="${escAttr(c.linkCarpeta)}" target="_blank" class="btn btn-outline btn-sm">📂 Carpeta</a>` : ''}
+            <button class="btn btn-blue btn-sm" onclick="abrirModalNuevoExp('${c.idCliente}')">➕ Crear Expediente</button>
+          </div>
+        </div>`).join('');
+    }
+
+    // ==================== CLIENTES ====================
+    function renderClientes() {
+      const q = (document.getElementById('buscarCliente').value || '').toLowerCase();
+      const lista = (state.data.clientes || []).filter(c =>
+        (c.nombre + ' ' + c.dni + ' ' + c.telefono).toLowerCase().includes(q)
+      );
+      const cont = document.getElementById('listaClientes');
+      if (lista.length === 0) {
+        cont.innerHTML = '<p style="font-size:13.5px;color:var(--muted);">No se encontraron clientes.</p>';
+        return;
+      }
+      cont.innerHTML = lista.map(c => {
+        const cantExp = state.data.expedientes.filter(e => e.idCliente === c.idCliente).length;
+        const noLeidos = (state.data.noLeidosPorCliente || {})[c.idCliente] || 0;
+        const wsp = armarLinkWsp(c.telefono, `Hola ${c.nombre}, te escribo desde ${state.data.nombreEstudio}.`);
+        return `
+          <div class="row-item">
+            <div>
+              <div style="font-weight:700;font-size:15px;">
+                ${esc(c.nombre)}
+                <span class="tag ${c.estado === 'Activo' ? 'tag-green' : (c.estado === 'Pendiente' ? 'tag-amber' : 'tag-red')}" style="margin-left:6px;">${esc(c.estado)}</span>
+                <span class="tag tag-gray">${cantExp} expte(s)</span>
+              </div>
+              <div style="font-size:12.5px;color:var(--muted);margin-top:3px;">
+                DNI: ${esc(c.dni)} · Tel: ${esc(c.telefono || '-')} ${c.email ? '· ' + esc(c.email) : ''}
+              </div>
+              ${c.consultaInicial ? `<div style="font-size:12.5px;color:#334155;margin-top:4px;"><i>"${esc(c.consultaInicial)}"</i></div>` : ''}
+            </div>
+            <div class="row-actions">
+              ${c.linkCarpeta ? `<a href="${escAttr(c.linkCarpeta)}" target="_blank" class="btn btn-outline btn-sm">📂 Drive</a>` : ''}
+              <button class="btn btn-blue btn-sm" onclick="abrirModalNuevoExp('${c.idCliente}')">➕ Expte</button>
+              <button class="btn btn-outline btn-sm" onclick="irAlChatDe('${c.idCliente}')">💬 Chat ${noLeidos ? '('+noLeidos+')' : ''}</button>
+              ${wsp ? `<a href="${wsp}" target="_blank" class="btn btn-green btn-sm">📲 WSP</a>` : ''}
+              <button class="btn btn-outline btn-sm" onclick="blanquearPinCliente('${c.idCliente}','${escAttr(c.nombre)}')">🔑 PIN</button>
+              <button class="btn btn-outline btn-sm" onclick="abrirModalCliente('${c.idCliente}')">✏️</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function abrirModalCliente(idEdit = '') {
+      document.getElementById('cliIdEdit').value = idEdit;
+      const esEdit = Boolean(idEdit);
+      document.getElementById('modalCliTitulo').textContent = esEdit ? '✏️ Editar Cliente' : '➕ Nuevo Cliente';
+      document.getElementById('cliPinWrap').classList.toggle('hidden', esEdit);
+      document.getElementById('cliEstadoWrap').classList.toggle('hidden', !esEdit);
+      document.getElementById('cliConsultaWrap').classList.toggle('hidden', esEdit);
+      document.getElementById('cliDni').disabled = esEdit;
+
+      if (esEdit) {
+        const c = state.data.clientes.find(x => x.idCliente === idEdit);
+        document.getElementById('cliDni').value = c.dni;
+        document.getElementById('cliNombre').value = c.nombre;
+        document.getElementById('cliTel').value = c.telefono || '';
+        document.getElementById('cliEmail').value = c.email || '';
+        document.getElementById('cliEstado').value = c.estado || 'Activo';
+      } else {
+        ['cliDni','cliNombre','cliTel','cliEmail','cliPin','cliConsulta'].forEach(id => document.getElementById(id).value = '');
+      }
+      document.getElementById('modalCliente').classList.remove('hidden');
+    }
+
+    async function guardarCliente(e) {
+      e.preventDefault();
+      const idEdit = document.getElementById('cliIdEdit').value;
+      try {
+        let res;
+        if (idEdit) {
+          res = await api('adminActualizarCliente', {
+            idCliente: idEdit,
+            nombre: document.getElementById('cliNombre').value,
+            telefono: document.getElementById('cliTel').value,
+            email: document.getElementById('cliEmail').value,
+            estado: document.getElementById('cliEstado').value
+          }, 'Actualizando cliente...');
+        } else {
+          res = await api('adminCrearCliente', {
+            dni: document.getElementById('cliDni').value,
+            nombre: document.getElementById('cliNombre').value,
+            telefono: document.getElementById('cliTel').value,
+            email: document.getElementById('cliEmail').value,
+            pin: document.getElementById('cliPin').value,
+            consultaInicial: document.getElementById('cliConsulta').value
+          }, 'Creando cliente y carpeta en Drive...');
+        }
+        cerrarModal('modalCliente');
+        mostrarToast(res.mensaje);
+        cargarDashboard();
+      } catch (err) {}
+    }
+
+    async function blanquearPinCliente(idCliente, nombre) {
+      const nuevoPin = prompt(`Ingresá el nuevo PIN fijo (4 a 8 dígitos) para ${nombre}:`);
+      if (!nuevoPin) return;
+      try {
+        const res = await api('adminBlanquearPinCliente', { idCliente, nuevoPin }, 'Actualizando PIN...');
+        mostrarToast(res.mensaje);
+      } catch (err) {}
+    }
+
+    // ==================== EXPEDIENTES ====================
+    function renderExpedientes() {
+      const q = (document.getElementById('buscarExp').value || '').toLowerCase();
+      const est = document.getElementById('filtroEstadoExp').value;
+      const lista = (state.data.expedientes || []).filter(e => {
+        const okTxt = (e.caratula + ' ' + e.nroJudicial + ' ' + e.nombreCliente + ' ' + e.juzgado).toLowerCase().includes(q);
+        const okEst = !est || e.estadoVisual === est;
+        return okTxt && okEst;
+      });
+      const cont = document.getElementById('listaExpedientes');
+      if (lista.length === 0) {
+        cont.innerHTML = '<p style="font-size:13.5px;color:var(--muted);">No hay expedientes que coincidan.</p>';
+        return;
+      }
+      cont.innerHTML = lista.map(e => `
+        <div class="row-item" style="cursor:pointer;" onclick="abrirExpedienteAdmin('${e.idExp}')">
+          <div>
+            <div style="font-weight:700;font-size:15px;">${esc(e.caratula)}</div>
+            <div style="font-size:13px;color:var(--primary);margin-top:2px;">👤 ${esc(e.nombreCliente)}</div>
+            <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">
+              ${e.nroJudicial ? 'N° ' + esc(e.nroJudicial) + ' · ' : ''}${esc(e.fuero || '')} ${e.juzgado ? '· ' + esc(e.juzgado) : ''}
+            </div>
+            ${e.proximoVencimiento ? `<div style="font-size:12.5px;color:#b45309;font-weight:600;margin-top:4px;">⏰ ${esc(e.proximoVencimiento)} ${e.descripcionVencimiento ? '— ' + esc(e.descripcionVencimiento) : ''}</div>` : ''}
+          </div>
+          <div class="row-actions">
+            <span class="tag tag-blue">${esc(e.estadoVisual || 'Iniciado')}</span>
+            <span class="btn btn-outline btn-sm">Abrir →</span>
+          </div>
+        </div>`).join('');
+    }
+
+    function abrirModalNuevoExp(idClientePre = '') {
+      document.getElementById('expIdEdit').value = '';
+      document.getElementById('modalExpTitulo').textContent = '📁 Nuevo Expediente';
+      document.getElementById('expClienteWrap').classList.remove('hidden');
+      const sel = document.getElementById('expIdCliente');
+      sel.innerHTML = '<option value="">-- Seleccioná cliente --</option>' +
+        (state.data.clientes || []).map(c => `<option value="${c.idCliente}">${esc(c.nombre)} (DNI ${esc(c.dni)})</option>`).join('');
+      if (idClientePre) sel.value = idClientePre;
+
+      ['expCaratula','expNro','expJuzgado','expVencFecha','expVencDesc','expLinkJud','expContraparte','expNotasPriv']
+        .forEach(id => document.getElementById(id).value = '');
+      document.getElementById('expEstado').value = 'Iniciado';
+      document.getElementById('modalExp').classList.remove('hidden');
+    }
+
+    function abrirModalEditarExp() {
+      const e = state.expActual.expediente;
+      document.getElementById('expIdEdit').value = e.idExp;
+      document.getElementById('modalExpTitulo').textContent = '✏️ Editar Expediente';
+      document.getElementById('expClienteWrap').classList.add('hidden');
+      document.getElementById('expCaratula').value = e.caratula || '';
+      document.getElementById('expNro').value = e.nroJudicial || '';
+      document.getElementById('expFuero').value = e.fuero || 'Civil y Comercial';
+      document.getElementById('expJuzgado').value = e.juzgado || '';
+      document.getElementById('expEstado').value = e.estadoVisual || 'Iniciado';
+      document.getElementById('expVencFecha').value = e.proximoVencimiento || '';
+      document.getElementById('expVencDesc').value = e.descripcionVencimiento || '';
+      document.getElementById('expLinkJud').value = e.linkJudicial || '';
+      document.getElementById('expContraparte').value = e.abogadoContraparte || '';
+      document.getElementById('expNotasPriv').value = e.notasPrivadas || '';
+      document.getElementById('modalExp').classList.remove('hidden');
+    }
+
+    async function guardarExpediente(ev) {
+      ev.preventDefault();
+      const idEdit = document.getElementById('expIdEdit').value;
+      const payload = {
+        caratula: document.getElementById('expCaratula').value,
+        nroJudicial: document.getElementById('expNro').value,
+        fuero: document.getElementById('expFuero').value,
+        juzgado: document.getElementById('expJuzgado').value,
+        estadoVisual: document.getElementById('expEstado').value,
+        proximoVencimiento: document.getElementById('expVencFecha').value,
+        descripcionVencimiento: document.getElementById('expVencDesc').value,
+        linkJudicial: document.getElementById('expLinkJud').value,
+        abogadoContraparte: document.getElementById('expContraparte').value,
+        notasPrivadas: document.getElementById('expNotasPriv').value
+      };
+      try {
+        let res;
+        if (idEdit) {
+          payload.idExp = idEdit;
+          res = await api('adminActualizarExpediente', payload, 'Guardando cambios...');
+          cerrarModal('modalExp');
+          mostrarToast(res.mensaje);
+          await abrirExpedienteAdmin(idEdit);
+          cargarDashboardSilencioso();
+        } else {
+          payload.idCliente = document.getElementById('expIdCliente').value;
+          res = await api('adminCrearExpediente', payload, 'Creando expediente y subcarpeta en Drive...');
+          cerrarModal('modalExp');
+          mostrarToast(res.mensaje);
+          await cargarDashboard();
+          if (res.idExp) abrirExpedienteAdmin(res.idExp);
+        }
+      } catch (err) {}
+    }
+
+    async function abrirExpedienteAdmin(idExp) {
+      try {
+        const res = await api('adminDetalleExpediente', { idExp }, 'Cargando expediente...');
+        state.expActual = res.data;
+        const e = res.data.expediente;
+
+        ['secResumen', 'secClientes', 'secExpedientes', 'secTurnos', 'secChats', 'secConfig']
+          .forEach(id => document.getElementById(id).classList.add('hidden'));
+        document.getElementById('secDetalleExp').classList.remove('hidden');
+
+        document.getElementById('detCaratula').textContent = e.caratula;
+        document.getElementById('detSubtitulo').textContent =
+          [e.nroJudicial ? 'Expte. N° ' + e.nroJudicial : '', e.fuero, e.juzgado].filter(Boolean).join(' · ');
+        document.getElementById('detClienteInfo').textContent = `👤 Cliente: ${e.nombreCliente} (DNI ${e.dniCliente})`;
+        document.getElementById('detEstadoBadge').textContent = e.estadoVisual || 'Iniciado';
+
+        const bDrive = document.getElementById('detBtnDrive');
+        bDrive.classList.toggle('hidden', !e.linkSubcarpeta);
+        if (e.linkSubcarpeta) bDrive.href = e.linkSubcarpeta;
+
+        const bJud = document.getElementById('detBtnJudicial');
+        bJud.classList.toggle('hidden', !e.linkJudicial);
+        if (e.linkJudicial) bJud.href = e.linkJudicial;
+
+        const bWsp = document.getElementById('detBtnWspAviso');
+        const linkWsp = armarLinkWsp(e.telefonoCliente,
+          `Hola ${e.nombreCliente}, te aviso que cargué una nueva actualización en tu expediente "${e.caratula}". Ingresá al portal digital con tu DNI y PIN fijo para verla.`);
+        bWsp.classList.toggle('hidden', !linkWsp);
+        if (linkWsp) bWsp.href = linkWsp;
+
+        const vBan = document.getElementById('detVencimientoBanner');
+        if (e.proximoVencimiento) {
+          vBan.innerHTML = `⏰ <b>Próxima fecha límite / audiencia:</b> ${esc(e.proximoVencimiento)} ${e.descripcionVencimiento ? '— ' + esc(e.descripcionVencimiento) : ''}`;
+          vBan.classList.remove('hidden');
+        } else vBan.classList.add('hidden');
+
+        document.getElementById('detContraparteTxt').textContent = e.abogadoContraparte || 'Sin datos registrados.';
+        document.getElementById('detNotasPrivTxt').textContent = e.notasPrivadas || 'Sin notas generales.';
+        document.getElementById('iaResultadoBox').classList.add('hidden');
+
+        renderTimelineAdmin(res.data.movimientos);
+        renderObsPrivadas(res.data.observacionesPrivadas);
+        renderDocsAdmin(res.data.documentos);
+        renderHonAdmin(res.data.honorarios);
+      } catch (err) {}
+    }
+
+    function volverAExpedientes() {
+      irSeccion('expedientes');
+    }
+
+    function cambiarSubtabExp(tab) {
+      const map = { mov: ['stMov','panelMov'], obs: ['stObs','panelObs'], docs: ['stDocs','panelDocs'], hon: ['stHon','panelHon'], ia: ['stIA','panelIA'] };
+      Object.keys(map).forEach(k => {
+        document.getElementById(map[k][0]).classList.toggle('active', k === tab);
+        document.getElementById(map[k][1]).classList.toggle('hidden', k !== tab);
+      });
+    }
+
+    // ---- MOVIMIENTOS ----
+    function renderTimelineAdmin(movs) {
+      const cont = document.getElementById('detTimeline');
+      if (!movs || movs.length === 0) {
+        cont.innerHTML = '<p style="font-size:13.5px;color:var(--muted);">Sin movimientos todavía.</p>';
+        return;
+      }
+      cont.innerHTML = movs.map(m => {
+        const cls = m.origen === 'Cliente' ? 'tag-green' : (m.origen === 'Contraparte' ? 'tag-red' : 'tag-blue');
+        return `
+          <div class="tl-item origen-${escAttr(m.origen)}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <div>
+                <span class="tag ${cls}" style="margin-right:5px;">${esc(m.origen)}</span>
+                ${!m.visibleCliente ? '<span class="tag tag-amber" style="margin-right:5px;">🔒 Interno</span>' : ''}
+                <strong style="font-size:14px;">${esc(m.titulo)}</strong>
+              </div>
+              <span style="font-size:12px;color:var(--muted);">${esc(m.fecha)}</span>
+            </div>
+            ${m.detalle ? `<div style="font-size:13.5px;color:#334155;white-space:pre-wrap;">${esc(m.detalle)}</div>` : ''}
+            ${m.linkArchivo ? `
+              <div style="margin-top:8px;">
+                <button class="btn btn-outline btn-sm" onclick="verArchivoSeguro('${escAttr(m.linkArchivo)}')">📄 ${esc(m.nombreArchivo || 'Ver archivo')}</button>
+              </div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    async function guardarMovimientoAdmin(e) {
+      e.preventDefault();
+      try {
+        const res = await api('adminAgregarMovimiento', {
+          idExp: state.expActual.expediente.idExp,
+          origen: document.getElementById('movOrigen').value,
+          titulo: document.getElementById('movTitulo').value,
+          detalle: document.getElementById('movDetalle').value,
+          visibleCliente: document.getElementById('movVisible').checked,
+          archivo: state.archivosTemp.movimiento
+        }, 'Guardando movimiento...');
+        document.getElementById('movTitulo').value = '';
+        document.getElementById('movDetalle').value = '';
+        document.getElementById('movArchivoInfo').textContent = '';
+        state.archivosTemp.movimiento = null;
+        mostrarToast(res.mensaje);
+        abrirExpedienteAdmin(state.expActual.expediente.idExp);
+      } catch (err) {}
+    }
+
+    // ---- BITÁCORA OBSERVACIONES PRIVADAS ----
+    function renderObsPrivadas(obs) {
+      const cont = document.getElementById('detListaObs');
+      if (!obs || obs.length === 0) {
+        cont.innerHTML = '<p style="font-size:13.5px;color:var(--muted);">Todavía no cargaste observaciones privadas en este expediente.</p>';
+        return;
+      }
+      cont.innerHTML = obs.map(o => `
+        <div class="obs-card">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:#92400e;margin-bottom:4px;">
+              📅 Fecha del hecho: ${esc(o.fechaHecho)} <span style="font-weight:400;opacity:0.8;">· Registrado: ${esc(o.fechaRegistro)}</span>
+            </div>
+            <div style="font-size:13.5px;color:#422006;white-space:pre-wrap;">${esc(o.observacion)}</div>
+          </div>
+          <button class="btn btn-outline btn-sm" title="Eliminar observación" onclick="eliminarObsPrivada('${o.idObs}')">🗑️</button>
+        </div>`).join('');
+    }
+
+    async function guardarObservacionPrivada(e) {
+      e.preventDefault();
+      try {
+        const res = await api('adminAgregarObservacionPrivada', {
+          idExp: state.expActual.expediente.idExp,
+          fechaHecho: document.getElementById('obsFecha').value,
+          observacion: document.getElementById('obsTexto').value
+        }, 'Guardando observación privada...');
+        document.getElementById('obsTexto').value = '';
+        mostrarToast(res.mensaje);
+        abrirExpedienteAdmin(state.expActual.expediente.idExp);
+      } catch (err) {}
+    }
+
+    async function eliminarObsPrivada(idObs) {
+      if (!confirm('¿Eliminar esta observación privada?')) return;
+      try {
+        const res = await api('adminEliminarObservacionPrivada', { idObs }, 'Eliminando...');
+        mostrarToast(res.mensaje);
+        abrirExpedienteAdmin(state.expActual.expediente.idExp);
+      } catch (err) {}
+    }
+
+    // ---- DOCUMENTOS PEDIDOS ----
+    function renderDocsAdmin(docs) {
+      const cont = document.getElementById('detListaDocs');
+      if (!docs || docs.length === 0) {
+        cont.innerHTML = '<p style="font-size:13.5px;color:var(--muted);">No pediste documentación adicional en este expediente.</p>';
+        return;
+      }
+      cont.innerHTML = docs.map(d => {
+        const cls = d.estado === 'Aprobado' ? 'tag-green' : (d.estado === 'Subido' ? 'tag-blue' : 'tag-red');
+        return `
+          <div class="row-item">
+            <div>
+              <div style="font-weight:700;font-size:14px;">${esc(d.descripcion)}</div>
+              <div style="font-size:12px;color:var(--muted);">Pedido: ${esc(d.fechaPedido)} ${d.fechaSubida ? '· Subido: ' + esc(d.fechaSubida) : ''}</div>
+            </div>
+            <div class="row-actions">
+              <span class="tag ${cls}">${esc(d.estado)}</span>
+              ${d.linkArchivo ? `<button class="btn btn-outline btn-sm" onclick="verArchivoSeguro('${escAttr(d.linkArchivo)}')">📄 Ver</button>` : ''}
+              ${d.estado === 'Subido' ? `
+                <button class="btn btn-green btn-sm" onclick="estadoDoc('${d.idDoc}','Aprobado')">✓ Aprobar</button>
+                <button class="btn btn-red btn-sm" onclick="estadoDoc('${d.idDoc}','Rechazado')">✕ Pedir de nuevo</button>
+              ` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function pedirDocumentoCliente(e) {
+      e.preventDefault();
+      try {
+        const res = await api('adminPedirDocumento', {
+          idExp: state.expActual.expediente.idExp,
+          descripcion: document.getElementById('docDescPedido').value
+        }, 'Agregando pedido...');
+        document.getElementById('docDescPedido').value = '';
+        mostrarToast(res.mensaje);
+        abrirExpedienteAdmin(state.expActual.expediente.idExp);
+      } catch (err) {}
+    }
+
+    async function estadoDoc(idDoc, estado) {
+      try {
+        const res = await api('adminActualizarEstadoDocumento', { idDoc, estado }, 'Actualizando...');
+        mostrarToast(res.mensaje);
+        abrirExpedienteAdmin(state.expActual.expediente.idExp);
+      } catch (err) {}
+    }
+
+    // ---- HONORARIOS ----
+    function renderHonAdmin(hons) {
+      let acordado = 0, pagado = 0;
+      (hons || []).forEach(h => {
+        if (h.tipo === 'Acordado') acordado += h.monto;
+        if (h.tipo === 'Pago' && h.estado === 'Confirmado') pagado += h.monto;
+      });
+      document.getElementById('honAcordado').textContent = formatearPlata(acordado);
+      document.getElementById('honPagado').textContent = formatearPlata(pagado);
+      document.getElementById('honSaldo').textContent = formatearPlata(Math.max(0, acordado - pagado));
+
+      const cont = document.getElementById('detListaHon');
+      if (!hons || hons.length === 0) {
+        cont.innerHTML = '<p style="font-size:13.5px;color:var(--muted);">Sin movimientos de honorarios.</p>';
+        return;
+      }
+      cont.innerHTML = hons.map(h => `
+        <div class="row-item">
+          <div>
+            <div style="font-weight:700;font-size:14px;">${esc(h.concepto)}</div>
+            <div style="font-size:12px;color:var(--muted);">${esc(h.fecha)} · ${esc(h.tipo)}</div>
+          </div>
+          <div class="row-actions">
+            <strong>${formatearPlata(h.monto)}</strong>
+            <span class="tag ${h.estado === 'Confirmado' || h.estado === 'Vigente' ? 'tag-green' : (h.estado === 'Rechazado' ? 'tag-red' : 'tag-amber')}">${esc(h.estado)}</span>
+            ${h.linkComprobante ? `<button class="btn btn-outline btn-sm" onclick="verArchivoSeguro('${escAttr(h.linkComprobante)}')">🧾 Ver</button>` : ''}
+            ${(h.tipo === 'Pago' && h.estado === 'Pendiente') ? `
+              <button class="btn btn-green btn-sm" onclick="estadoHon('${h.idPago}','Confirmado')">✓ Confirmar</button>
+              <button class="btn btn-red btn-sm" onclick="estadoHon('${h.idPago}','Rechazado')">✕</button>
+            ` : ''}
+          </div>
+        </div>`).join('');
+    }
+
+    async function guardarHonorarioAdmin(e) {
+      e.preventDefault();
+      try {
+        const res = await api('adminAgregarHonorario', {
+          idExp: state.expActual.expediente.idExp,
+          tipo: document.getElementById('honTipo').value,
+          concepto: document.getElementById('honConcepto').value,
+          monto: document.getElementById('honMonto').value
+        }, 'Guardando...');
+        document.getElementById('honConcepto').value = '';
+        document.getElementById('honMonto').value = '';
+        mostrarToast(res.mensaje);
+        abrirExpedienteAdmin(state.expActual.expediente.idExp);
+      } catch (err) {}
+    }
+
+    async function estadoHon(idPago, estado) {
+      try {
+        const res = await api('adminActualizarHonorario', { idPago, estado }, 'Actualizando pago...');
+        mostrarToast(res.mensaje);
+        abrirExpedienteAdmin(state.expActual.expediente.idExp);
+      } catch (err) {}
+    }
+
+    // ---- ASISTENTE IA ----
+    async function usarIA(modo) {
+      const payload = { modo, idExp: state.expActual.expediente.idExp };
+      if (modo === 'explicar_cliente') {
+        const txt = document.getElementById('iaTextoJudicial').value.trim();
+        if (!txt) { mostrarToast('Pegá el texto judicial primero.', true); return; }
+        payload.texto = txt;
+      }
+      try {
+        const res = await api('adminAsistenteIA', payload, 'Consultando Asistente IA...');
+        document.getElementById('iaResultadoTxt').textContent = res.respuesta;
+        document.getElementById('iaResultadoBox').classList.remove('hidden');
+      } catch (err) {}
+    }
+
+    function copiarTextoIA() {
+      navigator.clipboard.writeText(document.getElementById('iaResultadoTxt').textContent || '');
+      mostrarToast('Texto copiado al portapapeles.');
+    }
+
+    // ==================== TURNOS ====================
+    function renderTurnosAdmin() {
+      const cont = document.getElementById('listaTurnosAdmin');
+      const turnos = state.data.turnos || [];
+      if (turnos.length === 0) {
+        cont.innerHTML = '<p style="font-size:13.5px;color:var(--muted);">No hay turnos registrados.</p>';
+        return;
+      }
+      cont.innerHTML = turnos.map(t => {
+        const cli = state.data.clientes.find(c => c.idCliente === t.idCliente);
+        const wsp = cli ? armarLinkWsp(cli.telefono, `Hola ${t.nombreCliente}, te confirmamos tu turno (${t.modalidad}) para el ${t.fecha} a las ${t.hora} hs.`) : '';
+        const cls = t.estado === 'Confirmado' ? 'tag-green' : (t.estado === 'Cancelado' ? 'tag-red' : (t.estado === 'Realizado' ? 'tag-gray' : 'tag-amber'));
+        return `
+          <div class="row-item">
+            <div>
+              <div style="font-weight:700;font-size:14.5px;">📅 ${esc(t.fecha)} · ${esc(t.hora)} hs — ${esc(t.nombreCliente)}</div>
+              <div style="font-size:13px;color:var(--muted);">${esc(t.modalidad)} · ${esc(t.motivo)}</div>
+            </div>
+            <div class="row-actions">
+              <span class="tag ${cls}">${esc(t.estado)}</span>
+              ${t.estado === 'Pendiente' ? `<button class="btn btn-green btn-sm" onclick="cambiarEstadoTurno('${t.idTurno}','Confirmado')">✓ Confirmar</button>` : ''}
+              ${t.estado === 'Confirmado' ? `<button class="btn btn-blue btn-sm" onclick="cambiarEstadoTurno('${t.idTurno}','Realizado')">✓ Realizado</button>` : ''}
+              ${(t.estado === 'Pendiente' || t.estado === 'Confirmado') ? `<button class="btn btn-red btn-sm" onclick="cambiarEstadoTurno('${t.idTurno}','Cancelado')">✕ Cancelar</button>` : ''}
+              ${wsp ? `<a href="${wsp}" target="_blank" class="btn btn-outline btn-sm">📲 WSP</a>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function cambiarEstadoTurno(idTurno, estado) {
+      try {
+        const res = await api('adminGestionarTurno', { idTurno, estado }, 'Actualizando turno...');
+        mostrarToast(res.mensaje);
+        cargarDashboard();
+      } catch (err) {}
+    }
+
+    function abrirModalTurnoManual() {
+      const sel = document.getElementById('tmCliente');
+      sel.innerHTML = '<option value="">-- Otro / Sin registrar --</option>' +
+        (state.data.clientes || []).map(c => `<option value="${c.idCliente}">${esc(c.nombre)} (DNI ${esc(c.dni)})</option>`).join('');
+      document.getElementById('tmNombreWrap').classList.remove('hidden');
+      document.getElementById('tmFecha').value = hoyISO();
+      document.getElementById('tmHora').value = '10:00';
+      document.getElementById('tmMotivo').value = '';
+      document.getElementById('tmNombreManual').value = '';
+      document.getElementById('modalTurnoManual').classList.remove('hidden');
+    }
+
+    async function guardarTurnoManual(e) {
+      e.preventDefault();
+      try {
+        const res = await api('adminCrearTurnoManual', {
+          idCliente: document.getElementById('tmCliente').value,
+          nombreManual: document.getElementById('tmNombreManual').value,
+          fecha: document.getElementById('tmFecha').value,
+          hora: document.getElementById('tmHora').value,
+          modalidad: document.getElementById('tmModalidad').value,
+          motivo: document.getElementById('tmMotivo').value
+        }, 'Agendando en Calendar...');
+        cerrarModal('modalTurnoManual');
+        mostrarToast(res.mensaje);
+        cargarDashboard();
+      } catch (err) {}
+    }
+
+    // ==================== CHATS ====================
+    function renderListaClientesChat() {
+      const cont = document.getElementById('listaClientesChat');
+      const noLeidos = state.data.noLeidosPorCliente || {};
+      const clientes = [...(state.data.clientes || [])].sort((a,b) => (noLeidos[b.idCliente]||0) - (noLeidos[a.idCliente]||0));
+      if (clientes.length === 0) {
+        cont.innerHTML = '<div style="padding:14px;font-size:13px;color:var(--muted);">Sin clientes aún.</div>';
+        return;
+      }
+      cont.innerHTML = clientes.map(c => `
+        <div class="chat-cli-item ${state.chatClienteId === c.idCliente ? 'active' : ''}" onclick="seleccionarClienteChat('${c.idCliente}')">
+          <div>
+            <div style="font-weight:600;font-size:13.5px;">${esc(c.nombre)}</div>
+            <div style="font-size:11.5px;color:var(--muted);">DNI ${esc(c.dni)}</div>
+          </div>
+          ${noLeidos[c.idCliente] ? `<span class="badge-count">${noLeidos[c.idCliente]}</span>` : ''}
+        </div>`).join('');
+    }
+
+    function irAlChatDe(idCliente) {
+      irSeccion('chats');
+      seleccionarClienteChat(idCliente);
+    }
+
+    function seleccionarClienteChat(idCliente) {
+      state.chatClienteId = idCliente;
+      const cli = state.data.clientes.find(c => c.idCliente === idCliente);
+      if (!cli) return;
+
+      document.getElementById('chatClienteNombreSel').textContent = `💬 ${cli.nombre}`;
+      document.getElementById('formChatAdmin').classList.remove('hidden');
+
+      const exps = state.data.expedientes.filter(e => e.idCliente === idCliente);
+      const sel = document.getElementById('chatExpFiltroAdmin');
+      sel.innerHTML = '<option value="">Todos los mensajes</option><option value="GENERAL">Generales</option>' +
+        exps.map(e => `<option value="${e.idExp}">${esc(e.caratula)}</option>`).join('');
+
+      const btnWsp = document.getElementById('btnWspChatAviso');
+      const link = armarLinkWsp(cli.telefono, `Hola ${cli.nombre}, te dejé un mensaje nuevo en el portal del estudio. Ingresá con tu DNI y PIN fijo para leerlo.`);
+      btnWsp.classList.toggle('hidden', !link);
+      if (link) btnWsp.href = link;
+
+      if (state.data.noLeidosPorCliente) delete state.data.noLeidosPorCliente[idCliente];
+      renderListaClientesChat();
+      cargarChatClienteAdmin();
+    }
+
+    async function cargarChatClienteAdmin() {
+      if (!state.chatClienteId) return;
+      const idExp = document.getElementById('chatExpFiltroAdmin').value;
+      try {
+        const res = await api('adminObtenerChatsCliente', { idCliente: state.chatClienteId, idExp }, 'Cargando conversación...');
+        const box = document.getElementById('chatBoxAdmin');
+        const msgs = res.data || [];
+        if (msgs.length === 0) {
+          box.innerHTML = '<div style="margin:auto;color:var(--muted);font-size:13.5px;">Todavía no hay mensajes con este cliente.</div>';
+          return;
+        }
+        box.innerHTML = msgs.map(m => `
+          <div class="msg msg-${escAttr(m.emisor)}">
+            <div>${esc(m.mensaje)}</div>
+            ${m.linkAdjunto ? `
+              <div style="margin-top:6px;">
+                <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:inherit;border:1px solid currentColor;" onclick="verArchivoSeguro('${escAttr(m.linkAdjunto)}')">📎 ${esc(m.nombreAdjunto || 'Ver adjunto')}</button>
+              </div>` : ''}
+            <span class="msg-meta">${m.emisor === 'Abogada' ? 'Estudio (Vos)' : 'Cliente'} · ${esc(m.fechaHora)}</span>
+          </div>`).join('');
+        box.scrollTop = box.scrollHeight;
+      } catch (err) {}
+    }
+
+    async function enviarChatAdmin(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInputAdmin');
+      const mensaje = input.value.trim();
+      const archivo = state.archivosTemp.chat;
+      if (!mensaje && !archivo) return;
+
+      const idExp = document.getElementById('chatExpFiltroAdmin').value || 'GENERAL';
+      try {
+        await api('adminEnviarChat', { idCliente: state.chatClienteId, idExp, mensaje, archivo }, 'Enviando...');
+        input.value = '';
+        state.archivosTemp.chat = null;
+        document.getElementById('chatAdjInfoAdmin').classList.add('hidden');
+        cargarChatClienteAdmin();
+      } catch (err) {}
+    }
+
+    // ==================== CONFIGURACIÓN ====================
+    async function cargarConfiguracion() {
+      try {
+        const res = await api('adminObtenerConfig', {}, 'Cargando configuración...');
+        const c = res.data;
+        document.getElementById('cfgNombre').value = c.nombreEstudio || '';
+        document.getElementById('cfgWsp').value = c.whatsappEstudio || '';
+        document.getElementById('cfgEmail').value = c.emailAlertas || '';
+        document.getElementById('cfgHorarios').value = c.horariosTurnos || '';
+        document.getElementById('cfgDias').value = c.diasAtencion || '';
+        document.getElementById('cfgDuracion').value = c.duracionTurnoMin || '30';
+        document.getElementById('cfgGemini').value = '';
+        document.getElementById('cfgNuevoPin').value = '';
+        document.getElementById('cfgGeminiEstado').textContent = c.tieneGeminiKey ? '✅ API Key configurada y lista.' : '⚠️ Sin API Key configurada todavía.';
+      } catch (err) {}
+    }
+
+    async function guardarConfiguracion(e) {
+      e.preventDefault();
+      try {
+        const res = await api('adminGuardarConfig', {
+          nombreEstudio: document.getElementById('cfgNombre').value,
+          whatsappEstudio: document.getElementById('cfgWsp').value,
+          emailAlertas: document.getElementById('cfgEmail').value,
+          horariosTurnos: document.getElementById('cfgHorarios').value,
+          diasAtencion: document.getElementById('cfgDias').value,
+          duracionTurnoMin: document.getElementById('cfgDuracion').value,
+          geminiApiKey: document.getElementById('cfgGemini').value,
+          nuevoPinAdmin: document.getElementById('cfgNuevoPin').value
+        }, 'Guardando configuración...');
+        mostrarToast(res.mensaje);
+        cargarDashboard();
+      } catch (err) {}
+    }
+
+    // ==================== ESCÁNER A PDF ====================
+    function abrirEscaner(target) {
+      state.scanTarget = target;
+      state.scanImages = [];
+      state.scanDirectPdf = null;
+      document.getElementById('scanThumbs').innerHTML = '';
+      document.getElementById('scanPdfBox').classList.add('hidden');
+      document.getElementById('scanNombreArchivo').value = target === 'chat' ? 'Adjunto_Estudio.pdf' : 'Escrito_Expediente.pdf';
+      document.getElementById('modalEscaner').classList.remove('hidden');
+    }
+
+    async function agregarFotosEscaner(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      state.scanDirectPdf = null;
+      document.getElementById('scanPdfBox').classList.add('hidden');
+      mostrarLoader('Optimizando foto...');
+      try {
+        for (const f of files) {
+          state.scanImages.push(await comprimirImagen(f, 1400, 0.78));
+        }
+        renderThumbs();
+      } finally { ocultarLoader(); event.target.value = ''; }
+    }
+
+    function renderThumbs() {
+      document.getElementById('scanThumbs').innerHTML = state.scanImages.map((src, i) => `
+        <div class="scan-thumb"><img src="${src}" /><button type="button" onclick="state.scanImages.splice(${i},1);renderThumbs();">×</button></div>
+      `).join('');
+    }
+
+    function seleccionarPdfDirecto(event) {
+      const f = event.target.files[0];
+      if (!f) return;
+      if (f.size > 9 * 1024 * 1024) { mostrarToast('El PDF supera los 9 MB.', true); return; }
+      const r = new FileReader();
+      r.onload = () => {
+        state.scanImages = []; renderThumbs();
+        state.scanDirectPdf = { nombre: f.name, mimeType: 'application/pdf', base64: r.result };
+        document.getElementById('scanNombreArchivo').value = f.name;
+        const box = document.getElementById('scanPdfBox');
+        box.textContent = '📄 PDF listo: ' + f.name;
+        box.classList.remove('hidden');
+      };
+      r.readAsDataURL(f);
+      event.target.value = '';
+    }
+
+    async function confirmarEscaner() {
+      let nombre = document.getElementById('scanNombreArchivo').value.trim() || 'Documento.pdf';
+      if (!nombre.toLowerCase().endsWith('.pdf')) nombre += '.pdf';
+      let archivoFinal = null;
+
+      if (state.scanDirectPdf) {
+        archivoFinal = { ...state.scanDirectPdf, nombre };
+      } else if (state.scanImages.length > 0) {
+        mostrarLoader('Armando PDF...');
+        try {
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+          for (let i = 0; i < state.scanImages.length; i++) {
+            if (i > 0) pdf.addPage();
+            const d = await obtenerDims(state.scanImages[i]);
+            const ratio = Math.min(190 / d.w, 277 / d.h);
+            const w = d.w * ratio, h = d.h * ratio;
+            pdf.addImage(state.scanImages[i], 'JPEG', (210 - w)/2, (297 - h)/2, w, h, undefined, 'FAST');
+          }
+          archivoFinal = { nombre, mimeType: 'application/pdf', base64: pdf.output('datauristring') };
+        } finally { ocultarLoader(); }
+      } else {
+        mostrarToast('Agregá al menos una foto o un PDF.', true);
+        return;
+      }
+
+      cerrarModal('modalEscaner');
+      state.archivosTemp[state.scanTarget] = archivoFinal;
+      if (state.scanTarget === 'movimiento') {
+        document.getElementById('movArchivoInfo').textContent = '✅ Listo: ' + archivoFinal.nombre;
+      } else if (state.scanTarget === 'chat') {
+        const el = document.getElementById('chatAdjInfoAdmin');
+        el.textContent = '📎 Listo: ' + archivoFinal.nombre;
+        el.classList.remove('hidden');
+      }
+    }
+
+    function comprimirImagen(file, maxSide, q) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+              else { w = Math.round(w * maxSide / h); h = maxSide; }
+            }
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,w,h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', q));
+          };
+          img.onerror = reject; img.src = e.target.result;
+        };
+        r.onerror = reject; r.readAsDataURL(file);
+      });
+    }
+    function obtenerDims(src) { return new Promise(res => { const i = new Image(); i.onload = () => res({w:i.width, h:i.height}); i.src = src; }); }
+
+    // ==================== DESCARGA SEGURA Y UTILIDADES ====================
+    async function verArchivoSeguro(url) {
+      try {
+        const res = await api('obtenerArchivo', { url }, 'Abriendo documento seguro...');
+        const bin = atob(res.base64);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        const blobUrl = URL.createObjectURL(new Blob([arr], { type: res.mimeType || 'application/pdf' }));
+        const win = window.open(blobUrl, '_blank');
+        if (!win) { const a = document.createElement('a'); a.href = blobUrl; a.download = res.nombre || 'archivo.pdf'; a.click(); }
+      } catch (err) {}
+    }
+
+    async function cargarDashboardSilencioso() {
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'adminDashboard', payload: {}, token: state.token })
+        });
+        const j = await res.json();
+        if (j.ok) state.data = j.data;
+      } catch (e) {}
+    }
+
+    function armarLinkWsp(tel, texto) {
+      let n = String(tel || '').replace(/\D/g, '');
+      if (n.length < 8) return '';
+      if (n.startsWith('0')) n = n.substring(1);
+      if (n.length === 10) n = '549' + n;
+      return `https://wa.me/${n}?text=${encodeURIComponent(texto)}`;
+    }
+
+    function hoyISO() { return new Date().toISOString().split('T')[0]; }
+    function cerrarModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function mostrarLoader(txt) { document.getElementById('loaderTxt').textContent = txt; document.getElementById('loader').classList.remove('hidden'); }
+    function ocultarLoader() { document.getElementById('loader').classList.add('hidden'); }
+    let toastTimer;
+    function mostrarToast(msg, esError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.className = 'toast ' + (esError ? 'error' : 'ok');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 3800);
+    }
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function escAttr(s) { return esc(s).replace(/\\/g, '\\\\'); }
+    function formatearPlata(n) { return '$' + Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+  </script>
+</body>
+</html>
