@@ -887,7 +887,7 @@
     // =========================================================================
     // CONFIGURACIÓN: PEGÁ ACÁ LA MISMA URL /exec DE TU APPS SCRIPT
     // =========================================================================
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwrNJQRnFmmEu27g4Y5SGNjBZ4LXNG5hePI2EL7WvGwBrzsk1gMytvttoilZbrF5grN_g/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzQ-es0MPn5XCV38p5Gr3KvvgUBYEpN5ntW2kXzG6MVngBtZB0J3cAPC5nZ8j6NpWaBLw/exec';
 
     let state = {
       token: localStorage.getItem('adm_token') || '',
@@ -897,6 +897,7 @@
       archivosTemp: { movimiento: null, chat: null },
       scanTarget: null,
       scanImages: [],
+      fotoPerfilActual: '',
       scanDirectPdf: null
     };
 
@@ -963,6 +964,7 @@
         document.getElementById('vistaPanel').classList.remove('hidden');
         document.getElementById('hdrActions').classList.remove('hidden');
         document.getElementById('hdrEstudio').textContent = res.data.nombreEstudio || 'Estudio Jurídico';
+        aplicarLogoHeader(res.data.fotoPerfil);
         document.title = 'Admin — ' + (res.data.nombreEstudio || 'Estudio Jurídico');
 
         const btnDrive = document.getElementById('btnCarpetaRaiz');
@@ -1725,6 +1727,8 @@
         document.getElementById('cfgGemini').value = '';
         document.getElementById('cfgNuevoPin').value = '';
         document.getElementById('cfgGeminiEstado').textContent = c.tieneGeminiKey ? '✅ API Key configurada y lista.' : '⚠️ Sin API Key configurada todavía.';
+        state.fotoPerfilActual = c.fotoPerfil || '';
+        renderPreviewFotoConfig(state.fotoPerfilActual);
       } catch (err) {}
     }
 
@@ -1739,11 +1743,92 @@
           diasAtencion: document.getElementById('cfgDias').value,
           duracionTurnoMin: document.getElementById('cfgDuracion').value,
           geminiApiKey: document.getElementById('cfgGemini').value,
+          fotoPerfil: state.fotoPerfilActual,
           nuevoPinAdmin: document.getElementById('cfgNuevoPin').value
         }, 'Guardando configuración...');
         mostrarToast(res.mensaje);
         cargarDashboard();
       } catch (err) {}
+    }
+
+    function aplicarLogoHeader(fotoBase64) {
+      const box = document.getElementById('hdrLogo');
+      if (!box) return;
+      if (fotoBase64 && fotoBase64.startsWith('data:image/')) {
+        box.innerHTML = `<img src="${fotoBase64}" alt="Logo estudio">`;
+        actualizarFavicon(fotoBase64);
+      } else {
+        box.textContent = '⚖️';
+      }
+    }
+
+    function actualizarFavicon(dataUrl) {
+      let link = document.querySelector("link[rel~='icon']");
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      link.href = dataUrl;
+    }
+
+    function renderPreviewFotoConfig(fotoBase64) {
+      const prev = document.getElementById('cfgFotoPreview');
+      if (!prev) return;
+      if (fotoBase64 && fotoBase64.startsWith('data:image/')) {
+        prev.innerHTML = `<img src="${fotoBase64}" alt="Vista previa">`;
+      } else {
+        prev.textContent = '⚖️';
+      }
+    }
+
+    async function procesarFotoPerfil(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      mostrarLoader('Optimizando foto de perfil...');
+      try {
+        const base64 = await recortarFotoCuadrada(file, 220, 0.78);
+        state.fotoPerfilActual = base64;
+        renderPreviewFotoConfig(base64);
+        mostrarToast('Foto lista. Tocá "Guardar Configuración" para aplicarla.');
+      } catch (err) {
+        mostrarToast('No se pudo leer la imagen.', true);
+      } finally {
+        ocultarLoader();
+        event.target.value = '';
+      }
+    }
+
+    function quitarFotoPerfil() {
+      state.fotoPerfilActual = '';
+      renderPreviewFotoConfig('');
+      mostrarToast('Se volverá al ícono ⚖️ al tocar "Guardar Configuración".');
+    }
+
+    function recortarFotoCuadrada(file, size, quality) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const lado = Math.min(img.width, img.height);
+            const sx = (img.width - lado) / 2;
+            const sy = (img.height - lado) / 2;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+            ctx.drawImage(img, sx, sy, lado, lado, 0, 0, size, size);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
     }
 
     // ==================== ESCÁNER A PDF ====================
