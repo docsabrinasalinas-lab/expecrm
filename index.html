@@ -691,7 +691,7 @@
     // =========================================================================
     // CONFIGURACIÓN: PEGÁ ACÁ LA URL /exec DE TU APPS SCRIPT
     // =========================================================================
-    const API_URL = 'https://script.google.com/macros/s/AKfycbweeb0fAU4V4B5BM8k9YjFq1ioaoPiWSK6q6JF0QTVbzb9ZJfkeO7KQia0d_2GxKuzscg/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxSB6U4UDtJ4Xw0Lom1AlfQrp2iZgCmXl58WAbY_p2BkJLBm5GB45bGMtuZ7ENiiAYTdA/exec';
 
     const ESTADOS_PASOS = [
       'Iniciado',
@@ -837,7 +837,7 @@
           `<span style="font-size:12.5px;color:var(--muted);margin-left:6px;">DNI ${esc(d.cliente.dni)}</span>`;
 
         // Botón WhatsApp Estudio
-        const wsp = (d.infoEstudio.whatsappEstudio || '').replace(/\D/g, '');
+        const wsp = String(d.infoEstudio.whatsappEstudio || '').replace(/\D/g, '');
         const btnWsp = document.getElementById('btnWspEstudio');
         if (wsp.length >= 8) {
           btnWsp.href = `https://wa.me/${wsp}?text=${encodeURIComponent('Hola Dra., soy ' + d.cliente.nombre + ' (DNI ' + d.cliente.dni + '). Te consulto desde el portal digital.')}`;
