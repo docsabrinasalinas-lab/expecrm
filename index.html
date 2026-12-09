@@ -8,6 +8,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
+
+.tl-item.pago-Confirmado::before { background: var(--green); }
+.tl-item.pago-Pendiente::before { background: #d97706; }
+.tl-item.pago-Acordado::before { background: var(--blue); }
+.tl-item.pago-Rechazado::before { background: var(--red); }
+.kpi-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+@media (max-width: 720px) { .kpi-grid-4 { grid-template-columns: 1fr 1fr; } }
+
     :root {
       --bg: #f1f5f9;
       --surface: #ffffff;
@@ -427,6 +435,7 @@
       <nav class="nav-pills">
         <button class="nav-pill active" id="navExp" onclick="mostrarSeccion('expedientes')">📁 Mis Expedientes</button>
         <button class="nav-pill" id="navTurnos" onclick="mostrarSeccion('turnos')">📅 Turnos / Citas</button>
+        <button class="nav-pill" id="navHonorarios" onclick="mostrarSeccion('honorarios')">💳 Honorarios y Pagos</button>
         <button class="nav-pill" id="navChat" onclick="mostrarSeccion('chat')">
           💬 Chat con el Estudio <span id="badgeChat" class="badge-count hidden">0</span>
         </button>
@@ -527,6 +536,32 @@
         <div class="card">
           <div class="card-title">🗓️ Mis Turnos</div>
           <div id="listaTurnos"></div>
+        </div>
+      </div>
+
+      <!-- SECCIÓN 2B: HONORARIOS Y PAGOS GLOBAL -->
+      <div id="secHonorarios" class="hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>💳 Mis Honorarios y Pagos</span>
+            <button class="btn btn-green btn-sm" onclick="abrirModalComprobante()">📤 Subir comprobante de pago</button>
+          </div>
+          <div class="field">
+            <label>Filtrar por expediente</label>
+            <select id="honFiltroExp" onchange="renderHonorariosGlobal()">
+              <option value="">Todos mis expedientes</option>
+            </select>
+          </div>
+          <div class="kpi-grid-4">
+            <div class="kpi"><small>Total Acordado</small><strong id="gHonAcordado">$0</strong></div>
+            <div class="kpi"><small>Pagado (Confirmado)</small><strong id="gHonPagado" style="color:var(--green);">$0</strong></div>
+            <div class="kpi"><small>En Revisión</small><strong id="gHonPendiente" style="color:var(--blue);">$0</strong></div>
+            <div class="kpi"><small>Saldo Restante</small><strong id="gHonSaldo" style="color:var(--accent);">$0</strong></div>
+          </div>
+          <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">
+            🔵 Presupuesto acordado &nbsp;·&nbsp; 🟢 Pago confirmado &nbsp;·&nbsp; 🟡 Comprobante en revisión
+          </div>
+          <div id="timelineHonorariosGlobal" class="timeline"></div>
         </div>
       </div>
 
@@ -632,6 +667,7 @@
   </div>
 
   <!-- ==================== MODAL SUBIR COMPROBANTE DE PAGO ==================== -->
+
   <div id="modalComprobante" class="modal-bg hidden">
     <div class="modal">
       <div class="card-title">
@@ -639,6 +675,10 @@
         <button class="btn btn-outline btn-sm" onclick="cerrarModal('modalComprobante')">✕</button>
       </div>
       <form onsubmit="enviarComprobantePago(event)">
+        <div class="field">
+          <label>Expediente *</label>
+          <select id="compIdExp" required></select>
+        </div>
         <div class="field">
           <label>Concepto *</label>
           <input type="text" id="compConcepto" placeholder="Ej: Cuota 1 honorarios / Adelanto gastos" required />
@@ -691,7 +731,7 @@
     // =========================================================================
     // CONFIGURACIÓN: PEGÁ ACÁ LA URL /exec DE TU APPS SCRIPT
     // =========================================================================
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxSB6U4UDtJ4Xw0Lom1AlfQrp2iZgCmXl58WAbY_p2BkJLBm5GB45bGMtuZ7ENiiAYTdA/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwrNJQRnFmmEu27g4Y5SGNjBZ4LXNG5hePI2EL7WvGwBrzsk1gMytvttoilZbrF5grN_g/exec';
 
     const ESTADOS_PASOS = [
       'Iniciado',
@@ -859,6 +899,7 @@
         renderExpedientes(d.expedientes);
         renderTurnos(d.turnos);
         cargarSelectChatExp(d.expedientes);
+        renderHonorariosGlobal();
       } catch (err) {}
     }
 
@@ -916,8 +957,10 @@
     }
 
     function mostrarSeccion(sec) {
-      ['secExpedientes', 'secDetalleExp', 'secTurnos', 'secChat'].forEach(id => document.getElementById(id).classList.add('hidden'));
-      ['navExp', 'navTurnos', 'navChat'].forEach(id => document.getElementById(id).classList.remove('active'));
+      ['secExpedientes', 'secDetalleExp', 'secTurnos', 'secHonorarios', 'secChat']
+        .forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['navExp', 'navTurnos', 'navHonorarios', 'navChat']
+        .forEach(id => document.getElementById(id).classList.remove('active'));
 
       if (sec === 'expedientes') {
         document.getElementById('secExpedientes').classList.remove('hidden');
@@ -925,6 +968,10 @@
       } else if (sec === 'turnos') {
         document.getElementById('secTurnos').classList.remove('hidden');
         document.getElementById('navTurnos').classList.add('active');
+      } else if (sec === 'honorarios') {
+        document.getElementById('secHonorarios').classList.remove('hidden');
+        document.getElementById('navHonorarios').classList.add('active');
+        renderHonorariosGlobal();
       } else if (sec === 'chat') {
         document.getElementById('secChat').classList.remove('hidden');
         document.getElementById('navChat').classList.add('active');
@@ -1038,46 +1085,6 @@
       }).join('');
     }
 
-    function renderHonorariosExp(hons) {
-      let acordado = 0, pagado = 0;
-      (hons || []).forEach(h => {
-        if (h.tipo === 'Acordado') acordado += h.monto;
-        if (h.tipo === 'Pago' && h.estado === 'Confirmado') pagado += h.monto;
-      });
-      const saldo = Math.max(0, acordado - pagado);
-      document.getElementById('honAcordado').textContent = formatearPlata(acordado);
-      document.getElementById('honPagado').textContent = formatearPlata(pagado);
-      document.getElementById('honSaldo').textContent = formatearPlata(saldo);
-
-      const cont = document.getElementById('detListaHonorarios');
-      if (!hons || hons.length === 0) {
-        cont.innerHTML = '<p style="font-size:13.5px;color:var(--muted);">Sin movimientos de honorarios registrados todavía.</p>';
-        return;
-      }
-      cont.innerHTML = hons.map(h => `
-        <div style="border:1px solid var(--border);border-radius:10px;padding:11px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-          <div>
-            <div style="font-weight:700;font-size:14px;">${esc(h.concepto)}</div>
-            <div style="font-size:12px;color:var(--muted);">${esc(h.fecha)} · ${esc(h.tipo)}</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <strong>${formatearPlata(h.monto)}</strong>
-            <span class="tag ${h.estado === 'Confirmado' || h.estado === 'Vigente' ? 'tag-green' : (h.estado === 'Rechazado' ? 'tag-red' : 'tag-amber')}">${esc(h.estado)}</span>
-            ${h.linkComprobante ? `<button class="btn btn-outline btn-sm" onclick="verArchivoSeguro('${escAttr(h.linkComprobante)}')">🧾</button>` : ''}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    // ==================== APORTES Y COMPROBANTES ====================
-    function abrirModalAporte() {
-      document.getElementById('apTitulo').value = '';
-      document.getElementById('apDetalle').value = '';
-      document.getElementById('apArchivoInfo').textContent = '';
-      state.archivosTemp.aporte = null;
-      document.getElementById('modalAporte').classList.remove('hidden');
-    }
-
     async function enviarAporteExpediente(e) {
       e.preventDefault();
       if (!state.expActual) return;
@@ -1102,22 +1109,125 @@
       document.getElementById('modalComprobante').classList.remove('hidden');
     }
 
+    function cargarSelectHonExp(exps) {
+      const sel = document.getElementById('honFiltroExp');
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">Todos mis expedientes</option>' +
+        (exps || []).map(e => `<option value="${e.idExp}">${esc(e.caratula)}</option>`).join('');
+      sel.value = prev;
+    }
+
+    function calcularResumenHonorarios(hons) {
+      let acordado = 0, pagado = 0, pendiente = 0;
+      (hons || []).forEach(h => {
+        if (h.tipo === 'Acordado') acordado += h.monto;
+        if (h.tipo === 'Pago' && h.estado === 'Confirmado') pagado += h.monto;
+        if (h.tipo === 'Pago' && h.estado === 'Pendiente') pendiente += h.monto;
+      });
+      return { acordado, pagado, pendiente, saldo: Math.max(0, acordado - pagado) };
+    }
+
+    function construirTimelineHonorarios(hons, mostrarCaratula) {
+      if (!hons || hons.length === 0) {
+        return '<p style="font-size:13.5px;color:var(--muted);">Todavía no hay honorarios ni pagos registrados. Si ya hiciste un pago, podés subir tu comprobante con el botón verde.</p>';
+      }
+      return hons.map(h => {
+        const claseDot = h.tipo === 'Acordado' ? 'pago-Acordado' : ('pago-' + h.estado);
+        const claseTag = h.tipo === 'Acordado'
+          ? 'tag-blue'
+          : (h.estado === 'Confirmado' ? 'tag-green' : (h.estado === 'Rechazado' ? 'tag-red' : 'tag-amber'));
+        const textoTipo = h.tipo === 'Acordado' ? 'Presupuesto acordado' : ('Pago · ' + h.estado);
+
+        return `
+          <div class="tl-item ${claseDot}">
+            <div class="tl-head">
+              <div>
+                <span class="tag ${claseTag}" style="margin-right:6px;">${esc(textoTipo)}</span>
+                <span class="tl-title">${esc(h.concepto)}</span>
+              </div>
+              <strong style="font-size:15px;">${formatearPlata(h.monto)}</strong>
+            </div>
+            <div class="tl-date" style="margin-bottom:4px;">
+              📅 ${esc(h.fecha || 'Sin fecha')} ${mostrarCaratula && h.caratula ? '· 📁 ' + esc(h.caratula) : ''}
+            </div>
+            ${h.linkComprobante ? `
+              <div style="margin-top:8px;">
+                <button class="btn btn-outline btn-sm" onclick="verArchivoSeguro('${escAttr(h.linkComprobante)}')">🧾 Ver / Descargar comprobante</button>
+              </div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    function renderHonorariosGlobal() {
+      const todos = (state.dashboard && state.dashboard.honorarios) || [];
+      const filtro = document.getElementById('honFiltroExp') ? document.getElementById('honFiltroExp').value : '';
+      const lista = filtro ? todos.filter(h => h.idExp === filtro) : todos;
+      const r = calcularResumenHonorarios(lista);
+
+      document.getElementById('gHonAcordado').textContent = formatearPlata(r.acordado);
+      document.getElementById('gHonPagado').textContent = formatearPlata(r.pagado);
+      document.getElementById('gHonPendiente').textContent = formatearPlata(r.pendiente);
+      document.getElementById('gHonSaldo').textContent = formatearPlata(r.saldo);
+      document.getElementById('timelineHonorariosGlobal').innerHTML = construirTimelineHonorarios(lista, !filtro);
+    }
+
+    function renderHonorariosExp(hons) {
+      const r = calcularResumenHonorarios(hons);
+      document.getElementById('honAcordado').textContent = formatearPlata(r.acordado);
+      document.getElementById('honPagado').textContent = formatearPlata(r.pagado);
+      document.getElementById('honSaldo').textContent = formatearPlata(r.saldo);
+      const cont = document.getElementById('detListaHonorarios');
+      cont.className = 'timeline';
+      cont.innerHTML = construirTimelineHonorarios(hons, false);
+    }
+
+    function abrirModalComprobante() {
+      const exps = (state.dashboard && state.dashboard.expedientes) || [];
+      if (exps.length === 0) {
+        mostrarToast('Todavía no tenés un expediente activo para asociar el pago.', true);
+        return;
+      }
+      const sel = document.getElementById('compIdExp');
+      sel.innerHTML = exps.map(e => `<option value="${e.idExp}">${esc(e.caratula)}</option>`).join('');
+      if (state.expActual && !document.getElementById('secDetalleExp').classList.contains('hidden')) {
+        sel.value = state.expActual.expediente.idExp;
+      } else {
+        const f = document.getElementById('honFiltroExp');
+        if (f && f.value) sel.value = f.value;
+      }
+      document.getElementById('compConcepto').value = '';
+      document.getElementById('compMonto').value = '';
+      document.getElementById('compArchivoInfo').textContent = '';
+      state.archivosTemp.comprobante = null;
+      document.getElementById('modalComprobante').classList.remove('hidden');
+    }
+
     async function enviarComprobantePago(e) {
       e.preventDefault();
+      const idExp = document.getElementById('compIdExp').value;
+      if (!idExp) {
+        mostrarToast('Elegí a qué expediente corresponde el pago.', true);
+        return;
+      }
       if (!state.archivosTemp.comprobante) {
         mostrarToast('Adjuntá o escaneá la foto/PDF del comprobante.', true);
         return;
       }
       try {
         const res = await api('clienteSubirComprobantePago', {
-          idExp: state.expActual.expediente.idExp,
+          idExp: idExp,
           concepto: document.getElementById('compConcepto').value,
           monto: document.getElementById('compMonto').value,
           archivo: state.archivosTemp.comprobante
         }, 'Enviando comprobante...');
         cerrarModal('modalComprobante');
+        state.archivosTemp.comprobante = null;
         mostrarToast(res.mensaje);
-        abrirExpediente(state.expActual.expediente.idExp);
+        await cargarDashboard();
+        if (state.expActual && !document.getElementById('secDetalleExp').classList.contains('hidden')) {
+          abrirExpediente(state.expActual.expediente.idExp);
+        }
       } catch (err) {}
     }
 
