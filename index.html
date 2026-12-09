@@ -7,16 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <link rel="icon" href="perfil.jpg" type="image/jpeg">
   <style>
-
-.tl-item.pago-Confirmado::before { background: var(--green); }
-.tl-item.pago-Pendiente::before { background: #d97706; }
-.tl-item.pago-Acordado::before { background: var(--blue); }
-.tl-item.pago-Rechazado::before { background: var(--red); }
-.kpi-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
-@media (max-width: 720px) { .kpi-grid-4 { grid-template-columns: 1fr 1fr; } }
-
     :root {
       --bg: #f1f5f9;
       --surface: #ffffff;
@@ -45,6 +36,13 @@
       line-height: 1.5;
     }
     .hidden { display: none !important; }
+
+    /* Puntos de colores (reemplazan emojis en Windows 10) */
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; margin-right: 5px; }
+    .dot-blue { background: var(--blue); }
+    .dot-green { background: var(--green); }
+    .dot-amber { background: #eab308; }
+    .dot-red { background: var(--red); }
 
     /* Header */
     .topbar {
@@ -87,7 +85,7 @@
     }
     .card-title {
       font-size: 16px; font-weight: 700; margin-bottom: 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
 
     /* Auth Box */
@@ -220,9 +218,10 @@
       width: 12px; height: 12px; border-radius: 50%; background: var(--blue);
       border: 2px solid #fff; box-shadow: 0 0 0 2px #cbd5e1;
     }
-    .tl-item.origen-Cliente::before { background: var(--green); }
-    .tl-item.origen-Contraparte::before { background: var(--red); }
-    .tl-item.origen-Abogada::before, .tl-item.origen-Juzgado::before { background: var(--blue); }
+    .tl-item.origen-Cliente::before, .tl-item.pago-Confirmado::before { background: var(--green); }
+    .tl-item.origen-Contraparte::before, .tl-item.pago-Rechazado::before { background: var(--red); }
+    .tl-item.origen-Abogada::before, .tl-item.origen-Juzgado::before, .tl-item.pago-Acordado::before { background: var(--blue); }
+    .tl-item.pago-Pendiente::before { background: #eab308; }
     .tl-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
     .tl-title { font-weight: 700; font-size: 14px; }
     .tl-date { font-size: 12px; color: var(--muted); }
@@ -259,6 +258,8 @@
 
     /* Honorarios summary */
     .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 720px) { .kpi-grid-4 { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
     .kpi { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
     .kpi small { font-size: 12px; color: var(--muted); display: block; }
@@ -381,8 +382,8 @@
             <input type="text" id="regNombre" placeholder="Ej: Juan Pérez" required />
           </div>
           <div class="field">
-            <label>Email (opcional)</label>
-            <input type="email" id="regEmail" placeholder="tuemail@gmail.com" />
+            <label>Email (para recibir tus turnos en Google Calendar) *</label>
+            <input type="email" id="regEmail" placeholder="tuemail@gmail.com" required />
           </div>
           <div class="grid-2">
             <div class="field">
@@ -477,7 +478,9 @@
           <div id="panelMovimientos">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
               <div style="font-size:12.5px;color:var(--muted);">
-                🔵 Abogada/Juzgado &nbsp;·&nbsp; 🟢 Tus respuestas &nbsp;·&nbsp; 🔴 Contraparte
+                <span class="dot dot-blue"></span>Abogada/Juzgado &nbsp;·&nbsp;
+                <span class="dot dot-green"></span>Tus respuestas &nbsp;·&nbsp;
+                <span class="dot dot-red"></span>Contraparte
               </div>
               <button class="btn btn-blue btn-sm" onclick="abrirModalAporte()">➕ Enviar respuesta o documento</button>
             </div>
@@ -497,7 +500,7 @@
               <div class="kpi"><small>Saldo Pendiente</small><strong id="honSaldo" style="color:var(--accent);">$0</strong></div>
             </div>
             <button class="btn btn-green btn-sm" style="margin-bottom:12px;" onclick="abrirModalComprobante()">📤 Subir comprobante de pago</button>
-            <div id="detListaHonorarios"></div>
+            <div id="detListaHonorarios" class="timeline"></div>
           </div>
         </div>
       </div>
@@ -507,20 +510,6 @@
         <div class="card">
           <div class="card-title">📅 Solicitar Nuevo Turno</div>
           <form onsubmit="solicitarTurno(event)">
-            <div class="field" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px;">
-              <div class="brand-icon" id="cfgFotoPreview" style="width:64px;height:64px;font-size:28px;">⚖️</div>
-              <div style="flex:1;min-width:200px;">
-                <label style="margin-bottom:4px;">Foto de perfil / Logo del Estudio</label>
-                <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Se muestra en el Portal de Clientes y en el Panel Admin. Se recorta y optimiza automáticamente.</div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <label class="btn btn-blue btn-sm" style="cursor:pointer;">
-                    📷 Elegir foto
-                    <input type="file" accept="image/*" style="display:none;" onchange="procesarFotoPerfil(event)" />
-                  </label>
-                  <button type="button" class="btn btn-outline btn-sm" onclick="quitarFotoPerfil()">🗑️ Usar ícono ⚖️</button>
-                </div>
-              </div>
-            </div>
             <div class="grid-2">
               <div class="field">
                 <label>Elegí una fecha</label>
@@ -575,7 +564,9 @@
             <div class="kpi"><small>Saldo Restante</small><strong id="gHonSaldo" style="color:var(--accent);">$0</strong></div>
           </div>
           <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">
-            🔵 Presupuesto acordado &nbsp;·&nbsp; 🟢 Pago confirmado &nbsp;·&nbsp; 🟡 Comprobante en revisión
+            <span class="dot dot-blue"></span>Presupuesto acordado &nbsp;·&nbsp;
+            <span class="dot dot-green"></span>Pago confirmado &nbsp;·&nbsp;
+            <span class="dot dot-amber"></span>Comprobante en revisión
           </div>
           <div id="timelineHonorariosGlobal" class="timeline"></div>
         </div>
@@ -683,7 +674,6 @@
   </div>
 
   <!-- ==================== MODAL SUBIR COMPROBANTE DE PAGO ==================== -->
-
   <div id="modalComprobante" class="modal-bg hidden">
     <div class="modal">
       <div class="card-title">
@@ -701,7 +691,7 @@
         </div>
         <div class="field">
           <label>Monto abonado ($) *</label>
-          <input type="number" id="compMonto" min="1" step="0.01" placeholder="Ej: 50000" required />
+          <input type="number" id="compMonto" min="1" step="0.01" placeholder="Ej: 600000" required />
         </div>
         <div class="field">
           <label>Comprobante (foto, captura o PDF) *</label>
@@ -745,7 +735,7 @@
 
   <script>
     // =========================================================================
-    // CONFIGURACIÓN: PEGÁ ACÁ LA URL /exec DE TU APPS SCRIPT
+    // ASEGURATE DE QUE ESTA MISMA URL /exec SEA LA QUE ESTÁ EN admin.html
     // =========================================================================
     const API_URL = 'https://script.google.com/macros/s/AKfycbx6wiJLtWH3TgbgybOM1cLJb2QDlO-0Z4OqXdmCmBxNeC70fP3FkZNPpfC2ngglHdl-Lw/exec';
 
@@ -771,10 +761,6 @@
 
     // ==================== API HELPER ====================
     async function api(action, payload = {}, textoLoader = 'Cargando...') {
-      if (API_URL.includes('PEGAR_AQUI')) {
-        mostrarToast('Falta pegar la URL de Apps Script en API_URL (línea 241).', true);
-        throw new Error('Falta API_URL');
-      }
       mostrarLoader(textoLoader);
       try {
         const res = await fetch(API_URL, {
@@ -800,20 +786,22 @@
 
     // ==================== INICIO ====================
     window.addEventListener('DOMContentLoaded', async () => {
-      // Fecha mínima hoy para turnos
       const fotoCache = localStorage.getItem('estudio_foto_perfil');
-        if (fotoCache) aplicarLogoHeader(fotoCache);
+      if (fotoCache) aplicarLogoHeader(fotoCache);
+
       const hoy = new Date().toISOString().split('T')[0];
       document.getElementById('turFecha').min = hoy;
 
       try {
         const pub = await api('obtenerInfoPublica', {}, 'Conectando con el estudio...');
-        if (pub.data) aplicarLogoHeader(pub.data.fotoPerfil || '');
-        if (pub.data && pub.data.nombreEstudio) {
-          document.getElementById('hdrEstudio').textContent = pub.data.nombreEstudio;
-          document.title = 'Portal de Clientes — ' + pub.data.nombreEstudio;
+        if (pub.data) {
+          aplicarLogoHeader(pub.data.fotoPerfil || '');
+          if (pub.data.nombreEstudio) {
+            document.getElementById('hdrEstudio').textContent = pub.data.nombreEstudio;
+            document.title = 'Portal de Clientes — ' + pub.data.nombreEstudio;
+          }
         }
-      } catch (e) {}
+      } catch (e) { console.error(e); }
 
       if (state.token) {
         cargarDashboard();
@@ -839,7 +827,7 @@
         localStorage.setItem('cli_token', res.token);
         mostrarToast('¡Bienvenido/a, ' + res.cliente.nombre + '!');
         cargarDashboard();
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     async function hacerRegistro(e) {
@@ -866,7 +854,7 @@
         state.archivosTemp.registro = null;
         mostrarToast(res.mensaje || '¡Registro completado!');
         cargarDashboard();
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     function cerrarSesion() {
@@ -896,7 +884,6 @@
           `<span class="tag ${d.cliente.estado === 'Activo' ? 'tag-green' : 'tag-amber'}">Cuenta: ${esc(d.cliente.estado)}</span> ` +
           `<span style="font-size:12.5px;color:var(--muted);margin-left:6px;">DNI ${esc(d.cliente.dni)}</span>`;
 
-        // Botón WhatsApp Estudio
         const wsp = String(d.infoEstudio.whatsappEstudio || '').replace(/\D/g, '');
         const btnWsp = document.getElementById('btnWspEstudio');
         if (wsp.length >= 8) {
@@ -906,7 +893,6 @@
           btnWsp.classList.add('hidden');
         }
 
-        // Badge chats no leídos
         const badgeChat = document.getElementById('badgeChat');
         if (d.chatsNoLeidos > 0) {
           badgeChat.textContent = d.chatsNoLeidos;
@@ -919,8 +905,9 @@
         renderExpedientes(d.expedientes);
         renderTurnos(d.turnos);
         cargarSelectChatExp(d.expedientes);
+        cargarSelectHonExp(d.expedientes);
         renderHonorariosGlobal();
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     function renderDocsFaltantes(lista) {
@@ -1014,7 +1001,6 @@
           [exp.nroJudicial ? 'N° ' + exp.nroJudicial : '', exp.fuero, exp.juzgado].filter(Boolean).join(' · ');
         document.getElementById('detEstadoBadge').textContent = exp.estadoVisual || 'Iniciado';
 
-        // Stepper visual
         const idxActual = ESTADOS_PASOS.findIndex(p => p.toLowerCase() === String(exp.estadoVisual || '').toLowerCase());
         document.getElementById('detStepper').innerHTML = ESTADOS_PASOS.map((paso, i) => {
           let cls = '';
@@ -1025,7 +1011,6 @@
           return `<div class="step-item ${cls}">${i < idxActual ? '✓ ' : ''}${paso}</div>`;
         }).join('');
 
-        // Vencimiento / Audiencia
         const vBox = document.getElementById('detVencimientoBox');
         if (exp.proximoVencimiento) {
           vBox.innerHTML = `⏰ <b>Próxima fecha clave:</b> ${esc(exp.proximoVencimiento)} ${exp.descripcionVencimiento ? '— ' + esc(exp.descripcionVencimiento) : ''}`;
@@ -1038,7 +1023,7 @@
         renderDocumentosExp(res.data.documentos);
         renderHonorariosExp(res.data.honorarios);
         cambiarSubtabExp('movimientos');
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     function volverAExpedientes() {
@@ -1105,6 +1090,15 @@
       }).join('');
     }
 
+    // ==================== APORTES DEL CLIENTE ====================
+    function abrirModalAporte() {
+      document.getElementById('apTitulo').value = '';
+      document.getElementById('apDetalle').value = '';
+      document.getElementById('apArchivoInfo').textContent = '';
+      state.archivosTemp.aporte = null;
+      document.getElementById('modalAporte').classList.remove('hidden');
+    }
+
     async function enviarAporteExpediente(e) {
       e.preventDefault();
       if (!state.expActual) return;
@@ -1118,17 +1112,10 @@
         cerrarModal('modalAporte');
         mostrarToast(res.mensaje);
         abrirExpediente(state.expActual.expediente.idExp);
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
-    function abrirModalComprobante() {
-      document.getElementById('compConcepto').value = '';
-      document.getElementById('compMonto').value = '';
-      document.getElementById('compArchivoInfo').textContent = '';
-      state.archivosTemp.comprobante = null;
-      document.getElementById('modalComprobante').classList.remove('hidden');
-    }
-
+    // ==================== HONORARIOS Y PAGOS ====================
     function cargarSelectHonExp(exps) {
       const sel = document.getElementById('honFiltroExp');
       if (!sel) return;
@@ -1248,7 +1235,7 @@
         if (state.expActual && !document.getElementById('secDetalleExp').classList.contains('hidden')) {
           abrirExpediente(state.expActual.expediente.idExp);
         }
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     // ==================== TURNOS ====================
@@ -1267,7 +1254,7 @@
         cont.innerHTML = slots.map(h =>
           `<button type="button" class="slot-btn" onclick="elegirSlot(this, '${h}')">${h} hs</button>`
         ).join('');
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     function elegirSlot(btn, hora) {
@@ -1295,7 +1282,7 @@
         document.getElementById('turHoraSeleccionada').value = '';
         document.getElementById('slotsContainer').innerHTML = '<span style="font-size:13px;color:var(--muted);">Seleccioná una fecha para ver los horarios libres.</span>';
         cargarDashboard();
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     function renderTurnos(turnos) {
@@ -1326,7 +1313,7 @@
         const res = await api('clienteCancelarTurno', { idTurno }, 'Cancelando turno...');
         mostrarToast(res.mensaje);
         cargarDashboard();
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     // ==================== CHAT CON MEMORIA ====================
@@ -1360,7 +1347,7 @@
           </div>
         `).join('');
         box.scrollTop = box.scrollHeight;
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     async function enviarMensajeChat(e) {
@@ -1377,7 +1364,7 @@
         state.archivosTemp.chat = null;
         document.getElementById('chatAdjInfo').classList.add('hidden');
         cargarChats();
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     // ==================== ESCÁNER A PDF MULTIPÁGINA ====================
@@ -1496,7 +1483,6 @@
 
       cerrarEscaner();
 
-      // Si era un documento faltante pedido por la abogada, subir directo
       if (state.scanTarget === 'docPedido' && state.scanDocId) {
         try {
           const res = await api('clienteSubirDocumentoPedido', {
@@ -1508,11 +1494,10 @@
           if (state.expActual && !document.getElementById('secDetalleExp').classList.contains('hidden')) {
             abrirExpediente(state.expActual.expediente.idExp);
           }
-        } catch (err) {}
+        } catch (err) { console.error(err); }
         return;
       }
 
-      // Guardar en buffer temporal del formulario correspondiente
       state.archivosTemp[state.scanTarget] = archivoFinal;
       if (state.scanTarget === 'registro') {
         document.getElementById('regArchivoInfo').textContent = '✅ Listo: ' + archivoFinal.nombre;
@@ -1578,7 +1563,7 @@
           a.download = res.nombre || 'documento.pdf';
           a.click();
         }
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     // ==================== CAMBIAR PIN FIJO ====================
@@ -1597,10 +1582,29 @@
         }, 'Actualizando tu PIN...');
         cerrarModal('modalPin');
         mostrarToast(res.mensaje);
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
-    // ==================== UTILIDADES UI ====================
+    // ==================== LOGO Y UTILIDADES UI ====================
+    function aplicarLogoHeader(fotoBase64) {
+      const box = document.getElementById('hdrLogo');
+      if (!box) return;
+      if (fotoBase64 && fotoBase64.startsWith('data:image/')) {
+        box.innerHTML = `<img src="${fotoBase64}" alt="Logo estudio">`;
+        localStorage.setItem('estudio_foto_perfil', fotoBase64);
+        let link = document.querySelector("link[rel~='icon']");
+        if (!link) {
+          link = document.createElement('link');
+          link.rel = 'icon';
+          document.head.appendChild(link);
+        }
+        link.href = fotoBase64;
+      } else {
+        box.textContent = '⚖️';
+        localStorage.removeItem('estudio_foto_perfil');
+      }
+    }
+
     function cerrarModal(id) { document.getElementById(id).classList.add('hidden'); }
     function mostrarLoader(txt) {
       document.getElementById('loaderTxt').textContent = txt || 'Procesando...';
@@ -1622,25 +1626,6 @@
     function formatearPlata(n) {
       return '$' + Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     }
-
-    function aplicarLogoHeader(fotoBase64) {
-  const box = document.getElementById('hdrLogo');
-  if (!box) return;
-  if (fotoBase64 && fotoBase64.startsWith('data:image/')) {
-    box.innerHTML = `<img src="${fotoBase64}" alt="Logo estudio">`;
-    localStorage.setItem('estudio_foto_perfil', fotoBase64);
-    let link = document.querySelector("link[rel~='icon']");
-    if (!link) {
-      link = document.createElement('link');
-      link.rel = 'icon';
-      document.head.appendChild(link);
-    }
-    link.href = fotoBase64;
-  } else {
-    box.textContent = '⚖️';
-    localStorage.removeItem('estudio_foto_perfil');
-  }
-}
   </script>
 </body>
 </html>
