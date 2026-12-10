@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Clientes — Estudio Jurídico</title>
+  <title>Portal de Clientes — Dra. Sabrina Salinas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -37,7 +37,7 @@
     }
     .hidden { display: none !important; }
 
-    /* Puntos de colores (reemplazan emojis en Windows 10) */
+    /* Puntos de colores */
     .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; margin-right: 5px; }
     .dot-blue { background: var(--blue); }
     .dot-green { background: var(--green); }
@@ -62,7 +62,6 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
       width: 52px; height: 52px; border-radius: 50%; overflow: hidden;
@@ -276,13 +275,13 @@
     }
     .slot-btn.selected { background: var(--blue); color: #fff; border-color: var(--blue); }
 
-    /* Modal */
+    /* Modales (Escáner SIEMPRE por encima) */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(15,23,42,0.62);
       display: flex; align-items: center; justify-content: center;
       padding: 14px; z-index: 90; backdrop-filter: blur(2px);
-      #modalEscaner { z-index: 105; }
     }
+    #modalEscaner { z-index: 105; }
     .modal {
       background: #fff; border-radius: 16px; max-width: 520px; width: 100%;
       max-height: 92vh; overflow-y: auto; padding: 20px;
@@ -467,12 +466,10 @@
             <span id="detEstadoBadge" class="tag tag-blue"></span>
           </div>
 
-          <!-- Semáforo / Línea de progreso -->
           <div class="stepper" id="detStepper"></div>
 
           <div id="detVencimientoBox" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);color:#92400e;font-size:13px;"></div>
 
-          <!-- Sub-pestañas del expediente -->
           <div class="subtabs">
             <button class="subtab active" id="stMov" onclick="cambiarSubtabExp('movimientos')">📜 Movimientos y Respuestas</button>
             <button class="subtab" id="stDocs" onclick="cambiarSubtabExp('documentos')">📎 Documentación</button>
@@ -608,48 +605,6 @@
     </section>
   </main>
 
-  <!-- ==================== MODAL ESCÁNER A PDF MULTIPÁGINA ==================== -->
-  <div id="modalEscaner" class="modal-bg hidden">
-    <div class="modal">
-      <div class="card-title">
-        <span>📷 Escáner / Subir Documento</span>
-        <button class="btn btn-outline btn-sm" onclick="cerrarEscaner()">✕</button>
-      </div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
-        Sacale foto a <b>1 o varias hojas</b> para armar un solo PDF automáticamente, o elegí un PDF/foto desde tu dispositivo.
-      </p>
-
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-        <label class="btn btn-blue btn-sm" style="cursor:pointer;">
-          📸 Sacar foto (Cámara)
-          <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="agregarFotosEscaner(event)" />
-        </label>
-        <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-          🖼️ Elegir fotos (Galería)
-          <input type="file" accept="image/*" multiple style="display:none;" onchange="agregarFotosEscaner(event)" />
-        </label>
-        <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-          📄 Subir PDF ya listo
-          <input type="file" accept="application/pdf" style="display:none;" onchange="seleccionarPdfDirecto(event)" />
-        </label>
-      </div>
-
-      <div id="scanPdfDirectoBox" class="hidden" style="padding:10px;background:var(--green-soft);border-radius:10px;font-size:13px;color:var(--green);margin-bottom:10px;"></div>
-
-      <div id="scanThumbs" class="scan-thumbs"></div>
-
-      <div class="field">
-        <label>Nombre del archivo</label>
-        <input type="text" id="scanNombreArchivo" value="Documento_Escaneado.pdf" />
-      </div>
-
-      <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button type="button" class="btn btn-outline" onclick="cerrarEscaner()">Cancelar</button>
-        <button type="button" class="btn btn-green" onclick="confirmarEscaner()">✅ Listo, usar este archivo</button>
-      </div>
-    </div>
-  </div>
-
   <!-- ==================== MODAL ENVIAR RESPUESTA / APORTE ==================== -->
   <div id="modalAporte" class="modal-bg hidden">
     <div class="modal">
@@ -731,6 +686,48 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL ESCÁNER (SIEMPRE AL FINAL Y ARRIBA DE TODOS) ==================== -->
+  <div id="modalEscaner" class="modal-bg hidden">
+    <div class="modal">
+      <div class="card-title">
+        <span>📷 Escáner / Subir Documento</span>
+        <button class="btn btn-outline btn-sm" onclick="cerrarEscaner()">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
+        Sacale foto a <b>1 o varias hojas</b> para armar un solo PDF automáticamente, o elegí un PDF/foto desde tu dispositivo.
+      </p>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <label class="btn btn-blue btn-sm" style="cursor:pointer;">
+          📸 Sacar foto (Cámara)
+          <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="agregarFotosEscaner(event)" />
+        </label>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+          🖼️ Elegir fotos (Galería)
+          <input type="file" accept="image/*" multiple style="display:none;" onchange="agregarFotosEscaner(event)" />
+        </label>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+          📄 Subir PDF ya listo
+          <input type="file" accept="application/pdf" style="display:none;" onchange="seleccionarPdfDirecto(event)" />
+        </label>
+      </div>
+
+      <div id="scanPdfDirectoBox" class="hidden" style="padding:10px;background:var(--green-soft);border-radius:10px;font-size:13px;color:var(--green);margin-bottom:10px;"></div>
+
+      <div id="scanThumbs" class="scan-thumbs"></div>
+
+      <div class="field">
+        <label>Nombre del archivo</label>
+        <input type="text" id="scanNombreArchivo" value="Documento_Escaneado.pdf" />
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="cerrarEscaner()">Cancelar</button>
+        <button type="button" class="btn btn-green" onclick="confirmarEscaner()">✅ Listo, usar este archivo</button>
+      </div>
+    </div>
+  </div>
+
   <!-- LOADER & TOAST -->
   <div id="loader" class="loader-bg hidden">
     <div class="spinner"></div>
@@ -739,9 +736,6 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    // =========================================================================
-    // ASEGURATE DE QUE ESTA MISMA URL /exec SEA LA QUE ESTÁ EN admin.html
-    // =========================================================================
     const API_URL = 'https://script.google.com/macros/s/AKfycbwOTQGoDLBbajwayvn-IZ8AjRXzK0VaDXQ71m4ftg4k288E6y1CCONW4JEAK9Jmux6gCg/exec';
 
     const ESTADOS_PASOS = [
@@ -763,6 +757,11 @@
       scanImages: [],
       scanDirectPdf: null
     };
+
+    function limpiarNombreEstudio(nombre) {
+      const limpio = String(nombre || '').replace(/^Estudio\s+Jur[ií]dico[\s\-–—]*/i, '').trim();
+      return limpio || 'Dra. Sabrina Salinas';
+    }
 
     // ==================== API HELPER ====================
     async function api(action, payload = {}, textoLoader = 'Cargando...') {
@@ -802,8 +801,9 @@
         if (pub.data) {
           aplicarLogoHeader(pub.data.fotoPerfil || '');
           if (pub.data.nombreEstudio) {
-            document.getElementById('hdrEstudio').textContent = pub.data.nombreEstudio;
-            document.title = 'Portal de Clientes — ' + pub.data.nombreEstudio;
+            const nom = limpiarNombreEstudio(pub.data.nombreEstudio);
+            document.getElementById('hdrEstudio').textContent = nom;
+            document.title = 'Portal de Clientes — ' + nom;
           }
         }
       } catch (e) { console.error(e); }
@@ -882,7 +882,7 @@
         document.getElementById('hdrUserActions').classList.remove('hidden');
 
         const d = res.data;
-        document.getElementById('hdrEstudio').textContent = d.infoEstudio.nombreEstudio || 'Estudio Jurídico';
+        document.getElementById('hdrEstudio').textContent = limpiarNombreEstudio(d.infoEstudio.nombreEstudio);
         aplicarLogoHeader(d.infoEstudio.fotoPerfil || '');
         document.getElementById('lblClienteNombre').textContent = d.cliente.nombre;
         document.getElementById('lblClienteEstado').innerHTML =
@@ -913,7 +913,7 @@
         cargarSelectHonExp(d.expedientes);
         renderHonorariosGlobal();
         if (state.expActual && !document.getElementById('secDetalleExp').classList.contains('hidden')) {
-        abrirExpediente(state.expActual.expediente.idExp);
+          abrirExpediente(state.expActual.expediente.idExp);
         }
       } catch (err) { console.error(err); }
     }
@@ -1416,6 +1416,9 @@
           state.scanImages.push(dataUrl);
         }
         renderThumbsEscaner();
+      } catch (err) {
+        console.error(err);
+        mostrarToast('No se pudo leer esa imagen. Probá con otra foto o un PDF.', true);
       } finally {
         ocultarLoader();
         event.target.value = '';
@@ -1442,10 +1445,13 @@
       if (!file) return;
       if (file.size > 9 * 1024 * 1024) {
         mostrarToast('El PDF supera 9 MB. Comprimilo o sacale foto con el escáner.', true);
+        event.target.value = '';
         return;
       }
+      mostrarLoader('Leyendo PDF...');
       const reader = new FileReader();
       reader.onload = () => {
+        ocultarLoader();
         state.scanImages = [];
         renderThumbsEscaner();
         state.scanDirectPdf = { nombre: file.name, mimeType: 'application/pdf', base64: reader.result };
@@ -1454,6 +1460,10 @@
         box.textContent = '📄 PDF listo para subir: ' + file.name;
         box.classList.remove('hidden');
       };
+      reader.onerror = () => {
+        ocultarLoader();
+        mostrarToast('No se pudo leer el archivo PDF.', true);
+      };
       reader.readAsDataURL(file);
       event.target.value = '';
     }
@@ -1461,26 +1471,37 @@
     async function confirmarEscaner() {
       let archivoFinal = null;
       let nombre = document.getElementById('scanNombreArchivo').value.trim() || 'Documento.pdf';
-      if (!nombre.toLowerCase().endsWith('.pdf')) nombre += '.pdf';
 
       if (state.scanDirectPdf) {
+        if (!nombre.toLowerCase().endsWith('.pdf')) nombre += '.pdf';
         archivoFinal = { ...state.scanDirectPdf, nombre };
       } else if (state.scanImages.length > 0) {
         mostrarLoader('Armando PDF de ' + state.scanImages.length + ' hoja(s)...');
         try {
-          const { jsPDF } = window.jspdf;
-          const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
-          for (let i = 0; i < state.scanImages.length; i++) {
-            if (i > 0) pdf.addPage();
-            const dims = await obtenerDimensionesImg(state.scanImages[i]);
-            const pageW = 190, pageH = 277;
-            const ratio = Math.min(pageW / dims.w, pageH / dims.h);
-            const w = dims.w * ratio, h = dims.h * ratio;
-            const x = (210 - w) / 2, y = (297 - h) / 2;
-            pdf.addImage(state.scanImages[i], 'JPEG', x, y, w, h, undefined, 'FAST');
+          if (window.jspdf && window.jspdf.jsPDF) {
+            if (!nombre.toLowerCase().endsWith('.pdf')) nombre += '.pdf';
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+            for (let i = 0; i < state.scanImages.length; i++) {
+              if (i > 0) pdf.addPage();
+              const dims = await obtenerDimensionesImg(state.scanImages[i]);
+              const pageW = 190, pageH = 277;
+              const ratio = Math.min(pageW / dims.w, pageH / dims.h);
+              const w = dims.w * ratio, h = dims.h * ratio;
+              const x = (210 - w) / 2, y = (297 - h) / 2;
+              pdf.addImage(state.scanImages[i], 'JPEG', x, y, w, h, undefined, 'FAST');
+            }
+            const base64Pdf = pdf.output('datauristring');
+            archivoFinal = { nombre, mimeType: 'application/pdf', base64: base64Pdf };
+          } else {
+            // Fallback si CDN de jsPDF no cargó: enviar la imagen optimizada directo
+            const nomImg = nombre.replace(/\.pdf$/i, '') + '.jpg';
+            archivoFinal = { nombre: nomImg, mimeType: 'image/jpeg', base64: state.scanImages[0] };
           }
-          const base64Pdf = pdf.output('datauristring');
-          archivoFinal = { nombre, mimeType: 'application/pdf', base64: base64Pdf };
+        } catch (err) {
+          console.error(err);
+          const nomImg = nombre.replace(/\.pdf$/i, '') + '.jpg';
+          archivoFinal = { nombre: nomImg, mimeType: 'image/jpeg', base64: state.scanImages[0] };
         } finally {
           ocultarLoader();
         }
@@ -1511,13 +1532,16 @@
         document.getElementById('regArchivoInfo').textContent = '✅ Listo: ' + archivoFinal.nombre;
       } else if (state.scanTarget === 'aporte') {
         document.getElementById('apArchivoInfo').textContent = '✅ Listo: ' + archivoFinal.nombre;
+        document.getElementById('modalAporte').classList.remove('hidden');
       } else if (state.scanTarget === 'comprobante') {
         document.getElementById('compArchivoInfo').textContent = '✅ Listo: ' + archivoFinal.nombre;
+        document.getElementById('modalComprobante').classList.remove('hidden');
       } else if (state.scanTarget === 'chat') {
         const el = document.getElementById('chatAdjInfo');
         el.textContent = '📎 Adjunto listo para enviar: ' + archivoFinal.nombre;
         el.classList.remove('hidden');
       }
+      mostrarToast('✅ Archivo adjuntado: ' + archivoFinal.nombre);
     }
 
     function comprimirImagen(file, maxSide, quality) {
@@ -1548,9 +1572,10 @@
     }
 
     function obtenerDimensionesImg(src) {
-      return new Promise(resolve => {
+      return new Promise((resolve, reject) => {
         const i = new Image();
         i.onload = () => resolve({ w: i.width, h: i.height });
+        i.onerror = reject;
         i.src = src;
       });
     }

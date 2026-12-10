@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Admin — Estudio Jurídico</title>
+  <title>Panel Admin — Dra. Sabrina Salinas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -58,7 +58,6 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
       width: 52px; height: 52px; border-radius: 50%; overflow: hidden;
@@ -71,6 +70,7 @@
     .brand h1 { font-size: 16.5px; font-weight: 700; letter-spacing: -0.2px; color: #fff; }
     .brand .brand-sub1 { font-size: 13px; font-weight: 600; color: #fbbf24; }
     .brand .brand-sub2 { font-size: 11.5px; color: #cbd5e1; }
+
     .container { max-width: 1140px; margin: 0 auto; padding: 18px 14px 80px; }
     .card {
       background: var(--surface);
@@ -225,12 +225,13 @@
     .msg-Cliente { align-self: flex-start; background: #fff; color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
     .msg-meta { font-size: 11px; opacity: 0.72; margin-top: 4px; display: block; }
 
-    /* Modal & Scanner */
+    /* Modales (Escáner SIEMPRE por encima) */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(15,23,42,0.62);
       display: flex; align-items: center; justify-content: center;
       padding: 14px; z-index: 90; backdrop-filter: blur(2px);
     }
+    #modalEscaner { z-index: 105; }
     .modal {
       background: #fff; border-radius: 16px; max-width: 560px; width: 100%;
       max-height: 92vh; overflow-y: auto; padding: 20px;
@@ -445,10 +446,10 @@
                   <div class="field">
                     <label>Origen del movimiento *</label>
                     <select id="movOrigen">
-                    <option value="Abogada">Estudio / Abogada</option>
-                    <option value="Juzgado">Juzgado / Proveído</option>
-                    <option value="Contraparte">Respuesta de la Contraparte</option>
-                    <option value="Cliente">Respuesta / Aporte del Cliente</option>
+                      <option value="Abogada">Estudio / Abogada</option>
+                      <option value="Juzgado">Juzgado / Proveído</option>
+                      <option value="Contraparte">Respuesta de la Contraparte</option>
+                      <option value="Cliente">Respuesta / Aporte del Cliente</option>
                     </select>
                   </div>
                   <div class="field">
@@ -631,10 +632,24 @@
         <div class="card">
           <div class="card-title">⚙️ Configuración del Estudio</div>
           <form onsubmit="guardarConfiguracion(event)">
-            <div class="brand-icon" id="cfgFotoPreview" style="width:64px;height:64px;font-size:28px;">⚖️</div>
+            <div class="field" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px;">
+              <div class="brand-icon" id="cfgFotoPreview" style="width:64px;height:64px;font-size:28px;">⚖️</div>
+              <div style="flex:1;min-width:200px;">
+                <label style="margin-bottom:4px;">Foto de perfil / Logo del Estudio</label>
+                <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Se muestra en el Portal de Clientes y en el Panel Admin. Se recorta y optimiza automáticamente.</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <label class="btn btn-blue btn-sm" style="cursor:pointer;">
+                    📷 Elegir foto
+                    <input type="file" accept="image/*" style="display:none;" onchange="procesarFotoPerfil(event)" />
+                  </label>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="quitarFotoPerfil()">🗑️ Usar ícono</button>
+                </div>
+              </div>
+            </div>
+
             <div class="grid-2">
               <div class="field">
-                <label>Nombre del Estudio Jurídico</label>
+                <label>Nombre de la Titular / Estudio</label>
                 <input type="text" id="cfgNombre" required />
               </div>
               <div class="field">
@@ -665,7 +680,7 @@
             <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
             <div class="grid-2">
               <div class="field">
-                <label>API Key de Gemini</label>
+                <label>API Key de Gemini (opcional)</label>
                 <input type="password" id="cfgGemini" placeholder="Dejar vacío para mantener la actual" />
                 <small id="cfgGeminiEstado" style="color:var(--muted);"></small>
               </div>
@@ -677,21 +692,6 @@
             <button type="submit" class="btn btn-primary">💾 Guardar Configuración</button>
           </form>
         </div>
-
-        <div class="field" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px;">
-              
-              <div style="flex:1;min-width:200px;">
-                <label style="margin-bottom:4px;">Foto de perfil / Logo del Estudio</label>
-                <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Se muestra en el Portal de Clientes y en el Panel Admin.</div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <label class="btn btn-blue btn-sm" style="cursor:pointer;">
-                    📷 Elegir foto
-                    <input type="file" accept="image/*" style="display:none;" onchange="procesarFotoPerfil(event)" />
-                  </label>
-                  <button type="button" class="btn btn-outline btn-sm" onclick="quitarFotoPerfil()">🗑️ Usar ícono</button>
-                </div>
-              </div>
-            </div>
       </div>
 
     </section>
@@ -859,7 +859,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL ESCÁNER MULTIPÁGINA ==================== -->
+  <!-- ==================== MODAL ESCÁNER MULTIPÁGINA (SIEMPRE AL FINAL) ==================== -->
   <div id="modalEscaner" class="modal-bg hidden">
     <div class="modal">
       <div class="card-title">
@@ -904,9 +904,6 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    // =========================================================================
-    // CONFIGURACIÓN: PEGÁ ACÁ LA MISMA URL /exec DE TU APPS SCRIPT
-    // =========================================================================
     const API_URL = 'https://script.google.com/macros/s/AKfycbwOTQGoDLBbajwayvn-IZ8AjRXzK0VaDXQ71m4ftg4k288E6y1CCONW4JEAK9Jmux6gCg/exec';
 
     let state = {
@@ -921,11 +918,12 @@
       scanDirectPdf: null
     };
 
+    function limpiarNombreEstudio(nombre) {
+      const limpio = String(nombre || '').replace(/^Estudio\s+Jur[ií]dico[\s\-–—]*/i, '').trim();
+      return limpio || 'Dra. Sabrina Salinas';
+    }
+
     async function api(action, payload = {}, textoLoader = 'Cargando...') {
-      if (API_URL.includes('PEGAR_AQUI')) {
-        mostrarToast('Falta pegar la URL /exec de Apps Script en API_URL.', true);
-        throw new Error('Falta API_URL');
-      }
       mostrarLoader(textoLoader);
       try {
         const res = await fetch(API_URL, {
@@ -952,13 +950,17 @@
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('obsFecha').value = hoyISO();
       const fotoCache = localStorage.getItem('estudio_foto_perfil');
-        if (fotoCache) aplicarLogoHeader(fotoCache);
-        api('obtenerInfoPublica', {}, 'Conectando...').then(pub => {
+      if (fotoCache) aplicarLogoHeader(fotoCache);
+
+      api('obtenerInfoPublica', {}, 'Conectando...').then(pub => {
         if (pub.data) {
-            if (pub.data.nombreEstudio) document.getElementById('hdrEstudio').textContent = pub.data.nombreEstudio;
-            aplicarLogoHeader(pub.data.fotoPerfil || '');
+          const nom = limpiarNombreEstudio(pub.data.nombreEstudio);
+          document.getElementById('hdrEstudio').textContent = nom;
+          document.title = 'Admin — ' + nom;
+          aplicarLogoHeader(pub.data.fotoPerfil || '');
         }
-        }).catch(() => {});
+      }).catch(() => {});
+
       if (state.token) cargarDashboard();
     });
 
@@ -970,7 +972,7 @@
         localStorage.setItem('adm_token', res.token);
         document.getElementById('adminPinInput').value = '';
         cargarDashboard();
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     function cerrarSesion() {
@@ -991,9 +993,11 @@
         document.getElementById('vistaLogin').classList.add('hidden');
         document.getElementById('vistaPanel').classList.remove('hidden');
         document.getElementById('hdrActions').classList.remove('hidden');
-        document.getElementById('hdrEstudio').textContent = res.data.nombreEstudio || 'Estudio Jurídico';
-        aplicarLogoHeader(res.data.fotoPerfil);
-        document.title = 'Admin — ' + (res.data.nombreEstudio || 'Estudio Jurídico');
+
+        const nom = limpiarNombreEstudio(res.data.nombreEstudio);
+        document.getElementById('hdrEstudio').textContent = nom;
+        document.title = 'Admin — ' + nom;
+        aplicarLogoHeader(res.data.fotoPerfil || '');
 
         const btnDrive = document.getElementById('btnCarpetaRaiz');
         if (res.data.linkCarpetaRaiz) {
@@ -1007,9 +1011,9 @@
         renderTurnosAdmin();
         renderListaClientesChat();
         if (state.expActual && !document.getElementById('secDetalleExp').classList.contains('hidden')) {
-        abrirExpedienteAdmin(state.expActual.expediente.idExp);
+          abrirExpedienteAdmin(state.expActual.expediente.idExp);
         }
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     function irSeccion(sec) {
@@ -1049,7 +1053,6 @@
       document.getElementById('kpiDocs').textContent = d.docsPorRevisar || 0;
       document.getElementById('kpiPagos').textContent = d.pagosPorConfirmar || 0;
 
-      // Badges nav
       const turnosPend = d.turnos.filter(t => t.estado === 'Pendiente').length;
       const bTur = document.getElementById('badgeTurnos');
       bTur.textContent = turnosPend; bTur.classList.toggle('hidden', turnosPend === 0);
@@ -1058,7 +1061,6 @@
       const bChat = document.getElementById('badgeChats');
       bChat.textContent = totalNoLeidos; bChat.classList.toggle('hidden', totalNoLeidos === 0);
 
-      // Vencimientos
       const contV = document.getElementById('listaVencimientosResumen');
       if (vencs.length === 0) {
         contV.innerHTML = '<p style="font-size:13px;color:var(--muted);">Sin vencimientos en los próximos 7 días.</p>';
@@ -1079,7 +1081,6 @@
         }).join('');
       }
 
-      // Turnos próximos
       const hoyStr = hoyISO();
       const proxTurnos = d.turnos.filter(t => t.estado !== 'Cancelado' && t.estado !== 'Realizado' && t.fecha >= hoyStr).slice(0, 6);
       const contT = document.getElementById('listaTurnosResumen');
@@ -1099,7 +1100,6 @@
           </div>`).join('');
       }
 
-      // Clientes pendientes de revisión
       const pendientes = d.clientes.filter(c => c.estado === 'Pendiente');
       const cardPend = document.getElementById('cardNuevosPendientes');
       cardPend.classList.toggle('hidden', pendientes.length === 0);
@@ -1130,7 +1130,7 @@
       cont.innerHTML = lista.map(c => {
         const cantExp = state.data.expedientes.filter(e => e.idCliente === c.idCliente).length;
         const noLeidos = (state.data.noLeidosPorCliente || {})[c.idCliente] || 0;
-        const wsp = armarLinkWsp(c.telefono, `Hola ${c.nombre}, te escribo desde ${state.data.nombreEstudio}.`);
+        const wsp = armarLinkWsp(c.telefono, `Hola ${c.nombre}, te escribo desde Estudio Jurídico ${limpiarNombreEstudio(state.data.nombreEstudio)}.`);
         return `
           <div class="row-item">
             <div>
@@ -1204,7 +1204,7 @@
         cerrarModal('modalCliente');
         mostrarToast(res.mensaje);
         cargarDashboard();
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     async function blanquearPinCliente(idCliente, nombre) {
@@ -1213,7 +1213,7 @@
       try {
         const res = await api('adminBlanquearPinCliente', { idCliente, nuevoPin }, 'Actualizando PIN...');
         mostrarToast(res.mensaje);
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     // ==================== EXPEDIENTES ====================
@@ -1312,7 +1312,7 @@
           await cargarDashboard();
           if (res.idExp) abrirExpedienteAdmin(res.idExp);
         }
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     async function abrirExpedienteAdmin(idExp) {
@@ -1359,7 +1359,7 @@
         renderObsPrivadas(res.data.observacionesPrivadas);
         renderDocsAdmin(res.data.documentos);
         renderHonAdmin(res.data.honorarios);
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     function volverAExpedientes() {
@@ -1419,7 +1419,7 @@
         state.archivosTemp.movimiento = null;
         mostrarToast(res.mensaje);
         abrirExpedienteAdmin(state.expActual.expediente.idExp);
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     // ---- BITÁCORA OBSERVACIONES PRIVADAS ----
@@ -1452,7 +1452,7 @@
         document.getElementById('obsTexto').value = '';
         mostrarToast(res.mensaje);
         abrirExpedienteAdmin(state.expActual.expediente.idExp);
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     async function eliminarObsPrivada(idObs) {
@@ -1461,7 +1461,7 @@
         const res = await api('adminEliminarObservacionPrivada', { idObs }, 'Eliminando...');
         mostrarToast(res.mensaje);
         abrirExpedienteAdmin(state.expActual.expediente.idExp);
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     // ---- DOCUMENTOS PEDIDOS ----
@@ -1501,7 +1501,7 @@
         document.getElementById('docDescPedido').value = '';
         mostrarToast(res.mensaje);
         abrirExpedienteAdmin(state.expActual.expediente.idExp);
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     async function estadoDoc(idDoc, estado) {
@@ -1510,7 +1510,7 @@
         mostrarToast(res.mensaje);
         abrirExpedienteAdmin(state.expActual.expediente.idExp);
         cargarDashboardSilencioso();
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     // ---- HONORARIOS ----
@@ -1560,7 +1560,7 @@
         document.getElementById('honMonto').value = '';
         mostrarToast(res.mensaje);
         abrirExpedienteAdmin(state.expActual.expediente.idExp);
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     async function estadoHon(idPago, estado) {
@@ -1569,7 +1569,7 @@
         mostrarToast(res.mensaje);
         abrirExpedienteAdmin(state.expActual.expediente.idExp);
         cargarDashboardSilencioso();
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     // ---- ASISTENTE IA ----
@@ -1584,7 +1584,7 @@
         const res = await api('adminAsistenteIA', payload, 'Consultando Asistente IA...');
         document.getElementById('iaResultadoTxt').textContent = res.respuesta;
         document.getElementById('iaResultadoBox').classList.remove('hidden');
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     function copiarTextoIA() {
@@ -1626,7 +1626,7 @@
         const res = await api('adminGestionarTurno', { idTurno, estado }, 'Actualizando turno...');
         mostrarToast(res.mensaje);
         cargarDashboard();
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     function abrirModalTurnoManual() {
@@ -1655,7 +1655,7 @@
         cerrarModal('modalTurnoManual');
         mostrarToast(res.mensaje);
         cargarDashboard();
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     // ==================== CHATS ====================
@@ -1702,10 +1702,11 @@
 
       if (state.data.noLeidosPorCliente) delete state.data.noLeidosPorCliente[idCliente];
       renderListaClientesChat();
-        const totalNoLeidos = Object.values(state.data.noLeidosPorCliente || {}).reduce((a, b) => a + b, 0);
-        const bChat = document.getElementById('badgeChats');
-        bChat.textContent = totalNoLeidos;
-        bChat.classList.toggle('hidden', totalNoLeidos === 0);
+      const totalNoLeidos = Object.values(state.data.noLeidosPorCliente || {}).reduce((a, b) => a + b, 0);
+      const bChat = document.getElementById('badgeChats');
+      bChat.textContent = totalNoLeidos;
+      bChat.classList.toggle('hidden', totalNoLeidos === 0);
+
       cargarChatClienteAdmin();
     }
 
@@ -1730,7 +1731,7 @@
             <span class="msg-meta">${m.emisor === 'Abogada' ? 'Estudio (Vos)' : 'Cliente'} · ${esc(m.fechaHora)}</span>
           </div>`).join('');
         box.scrollTop = box.scrollHeight;
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     async function enviarChatAdmin(e) {
@@ -1747,7 +1748,7 @@
         state.archivosTemp.chat = null;
         document.getElementById('chatAdjInfoAdmin').classList.add('hidden');
         cargarChatClienteAdmin();
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     // ==================== CONFIGURACIÓN ====================
@@ -1766,7 +1767,7 @@
         document.getElementById('cfgGeminiEstado').textContent = c.tieneGeminiKey ? '✅ API Key configurada y lista.' : '⚠️ Sin API Key configurada todavía.';
         state.fotoPerfilActual = c.fotoPerfil || '';
         renderPreviewFotoConfig(state.fotoPerfilActual);
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     async function guardarConfiguracion(e) {
@@ -1785,18 +1786,19 @@
         }, 'Guardando configuración...');
         mostrarToast(res.mensaje);
         cargarDashboard();
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     function aplicarLogoHeader(fotoBase64) {
       const box = document.getElementById('hdrLogo');
-      localStorage.setItem('estudio_foto_perfil', fotoBase64);
       if (!box) return;
       if (fotoBase64 && fotoBase64.startsWith('data:image/')) {
         box.innerHTML = `<img src="${fotoBase64}" alt="Logo estudio">`;
+        localStorage.setItem('estudio_foto_perfil', fotoBase64);
         actualizarFavicon(fotoBase64);
       } else {
         box.textContent = '⚖️';
+        localStorage.removeItem('estudio_foto_perfil');
       }
     }
 
@@ -1891,7 +1893,13 @@
           state.scanImages.push(await comprimirImagen(f, 1400, 0.78));
         }
         renderThumbs();
-      } finally { ocultarLoader(); event.target.value = ''; }
+      } catch (err) {
+        console.error(err);
+        mostrarToast('No se pudo leer esa imagen. Probá con otra o subí un PDF.', true);
+      } finally {
+        ocultarLoader();
+        event.target.value = '';
+      }
     }
 
     function renderThumbs() {
@@ -1903,9 +1911,15 @@
     function seleccionarPdfDirecto(event) {
       const f = event.target.files[0];
       if (!f) return;
-      if (f.size > 9 * 1024 * 1024) { mostrarToast('El PDF supera los 9 MB.', true); return; }
+      if (f.size > 9 * 1024 * 1024) {
+        mostrarToast('El PDF supera los 9 MB.', true);
+        event.target.value = '';
+        return;
+      }
+      mostrarLoader('Leyendo PDF...');
       const r = new FileReader();
       r.onload = () => {
+        ocultarLoader();
         state.scanImages = []; renderThumbs();
         state.scanDirectPdf = { nombre: f.name, mimeType: 'application/pdf', base64: r.result };
         document.getElementById('scanNombreArchivo').value = f.name;
@@ -1913,31 +1927,47 @@
         box.textContent = '📄 PDF listo: ' + f.name;
         box.classList.remove('hidden');
       };
+      r.onerror = () => {
+        ocultarLoader();
+        mostrarToast('No se pudo leer el archivo PDF.', true);
+      };
       r.readAsDataURL(f);
       event.target.value = '';
     }
 
     async function confirmarEscaner() {
       let nombre = document.getElementById('scanNombreArchivo').value.trim() || 'Documento.pdf';
-      if (!nombre.toLowerCase().endsWith('.pdf')) nombre += '.pdf';
       let archivoFinal = null;
 
       if (state.scanDirectPdf) {
+        if (!nombre.toLowerCase().endsWith('.pdf')) nombre += '.pdf';
         archivoFinal = { ...state.scanDirectPdf, nombre };
       } else if (state.scanImages.length > 0) {
         mostrarLoader('Armando PDF...');
         try {
-          const { jsPDF } = window.jspdf;
-          const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
-          for (let i = 0; i < state.scanImages.length; i++) {
-            if (i > 0) pdf.addPage();
-            const d = await obtenerDims(state.scanImages[i]);
-            const ratio = Math.min(190 / d.w, 277 / d.h);
-            const w = d.w * ratio, h = d.h * ratio;
-            pdf.addImage(state.scanImages[i], 'JPEG', (210 - w)/2, (297 - h)/2, w, h, undefined, 'FAST');
+          if (window.jspdf && window.jspdf.jsPDF) {
+            if (!nombre.toLowerCase().endsWith('.pdf')) nombre += '.pdf';
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+            for (let i = 0; i < state.scanImages.length; i++) {
+              if (i > 0) pdf.addPage();
+              const d = await obtenerDims(state.scanImages[i]);
+              const ratio = Math.min(190 / d.w, 277 / d.h);
+              const w = d.w * ratio, h = d.h * ratio;
+              pdf.addImage(state.scanImages[i], 'JPEG', (210 - w)/2, (297 - h)/2, w, h, undefined, 'FAST');
+            }
+            archivoFinal = { nombre, mimeType: 'application/pdf', base64: pdf.output('datauristring') };
+          } else {
+            const nomImg = nombre.replace(/\.pdf$/i, '') + '.jpg';
+            archivoFinal = { nombre: nomImg, mimeType: 'image/jpeg', base64: state.scanImages[0] };
           }
-          archivoFinal = { nombre, mimeType: 'application/pdf', base64: pdf.output('datauristring') };
-        } finally { ocultarLoader(); }
+        } catch (err) {
+          console.error(err);
+          const nomImg = nombre.replace(/\.pdf$/i, '') + '.jpg';
+          archivoFinal = { nombre: nomImg, mimeType: 'image/jpeg', base64: state.scanImages[0] };
+        } finally {
+          ocultarLoader();
+        }
       } else {
         mostrarToast('Agregá al menos una foto o un PDF.', true);
         return;
@@ -1952,6 +1982,7 @@
         el.textContent = '📎 Listo: ' + archivoFinal.nombre;
         el.classList.remove('hidden');
       }
+      mostrarToast('✅ Archivo adjuntado: ' + archivoFinal.nombre);
     }
 
     function comprimirImagen(file, maxSide, q) {
@@ -1975,7 +2006,14 @@
         r.onerror = reject; r.readAsDataURL(file);
       });
     }
-    function obtenerDims(src) { return new Promise(res => { const i = new Image(); i.onload = () => res({w:i.width, h:i.height}); i.src = src; }); }
+    function obtenerDims(src) {
+      return new Promise((res, rej) => {
+        const i = new Image();
+        i.onload = () => res({ w: i.width, h: i.height });
+        i.onerror = rej;
+        i.src = src;
+      });
+    }
 
     // ==================== DESCARGA SEGURA Y UTILIDADES ====================
     async function verArchivoSeguro(url) {
@@ -1987,7 +2025,7 @@
         const blobUrl = URL.createObjectURL(new Blob([arr], { type: res.mimeType || 'application/pdf' }));
         const win = window.open(blobUrl, '_blank');
         if (!win) { const a = document.createElement('a'); a.href = blobUrl; a.download = res.nombre || 'archivo.pdf'; a.click(); }
-      } catch (err) {}
+      } catch (err) { console.error(err); }
     }
 
     async function cargarDashboardSilencioso() {
