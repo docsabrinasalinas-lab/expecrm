@@ -558,6 +558,7 @@
           </div>
 
           <!-- SUBTAB 5: ASISTENTE IA -->
+         <!-- SUBTAB 5: ASISTENTE IA -->
           <div id="panelIA" class="hidden">
             <div class="grid-2">
               <div style="border:1px solid var(--border);border-radius:12px;padding:14px;">
@@ -569,18 +570,26 @@
               </div>
               <div style="border:1px solid var(--border);border-radius:12px;padding:14px;">
                 <div style="font-weight:700;margin-bottom:6px;">🗣️ Traducir proveído para el cliente</div>
-                <textarea id="iaTextoJudicial" rows="3" style="width:100%;padding:9px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:13px;margin-bottom:8px;" placeholder="Pegá acá un texto judicial técnico para pasarlo a un mensaje claro..."></textarea>
+                <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">
+                  Adjuntá el PDF o foto del proveído (o pegá texto) y la IA lo redacta en palabras simples.
+                </p>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="abrirEscaner('ia')">📎 Adjuntar / Escanear proveído</button>
+                  <span id="iaArchivoInfo" style="font-size:12px;color:var(--green);font-weight:600;"></span>
+                  <button type="button" id="iaBtnQuitarArch" class="btn btn-outline btn-sm hidden" onclick="quitarArchivoIA()">✕</button>
+                </div>
+                <textarea id="iaTextoJudicial" rows="2" style="width:100%;padding:9px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:13px;margin-bottom:8px;" placeholder="Opcional: pegá texto o agregá una aclaración..."></textarea>
                 <button class="btn btn-purple btn-sm" onclick="usarIA('explicar_cliente')">✨ Redactar mensaje claro</button>
               </div>
             </div>
             <div id="iaResultadoBox" class="hidden">
               <div id="iaResultadoTxt" class="ia-output"></div>
-              <div style="margin-top:8px;display:flex;gap:8px;">
+              <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
                 <button class="btn btn-outline btn-sm" onclick="copiarTextoIA()">📋 Copiar texto</button>
+                <button class="btn btn-green btn-sm" onclick="enviarIAPorWsp()">📲 Enviar por WhatsApp al cliente</button>
               </div>
             </div>
           </div>
-        </div>
       </div>
 
       <!-- ========== 4. TURNOS ========== -->
@@ -911,7 +920,7 @@
       data: null,
       expActual: null,
       chatClienteId: null,
-      archivosTemp: { movimiento: null, chat: null },
+      archivosTemp: { movimiento: null, chat: null, ia: null },
       scanTarget: null,
       scanImages: [],
       fotoPerfilActual: '',
@@ -1355,6 +1364,9 @@
         document.getElementById('detNotasPrivTxt').textContent = e.notasPrivadas || 'Sin notas generales.';
         document.getElementById('iaResultadoBox').classList.add('hidden');
 
+        quitarArchivoIA();
+        document.getElementById('iaTextoJudicial').value = '';
+
         renderTimelineAdmin(res.data.movimientos);
         renderObsPrivadas(res.data.observacionesPrivadas);
         renderDocsAdmin(res.data.documentos);
@@ -1573,15 +1585,29 @@
     }
 
     // ---- ASISTENTE IA ----
+// ---- ASISTENTE IA ----
+    function quitarArchivoIA() {
+      state.archivosTemp.ia = null;
+      const info = document.getElementById('iaArchivoInfo');
+      const btn = document.getElementById('iaBtnQuitarArch');
+      if (info) info.textContent = '';
+      if (btn) btn.classList.add('hidden');
+    }
+
     async function usarIA(modo) {
       const payload = { modo, idExp: state.expActual.expediente.idExp };
       if (modo === 'explicar_cliente') {
         const txt = document.getElementById('iaTextoJudicial').value.trim();
-        if (!txt) { mostrarToast('Pegá el texto judicial primero.', true); return; }
+        const arch = state.archivosTemp.ia;
+        if (!txt && !arch) {
+          mostrarToast('Adjuntá el PDF/foto del proveído o pegá el texto primero.', true);
+          return;
+        }
         payload.texto = txt;
+        payload.archivo = arch;
       }
       try {
-        const res = await api('adminAsistenteIA', payload, 'Consultando Asistente IA...');
+        const res = await api('adminAsistenteIA', payload, 'Analizando con Asistente IA...');
         document.getElementById('iaResultadoTxt').textContent = res.respuesta;
         document.getElementById('iaResultadoBox').classList.remove('hidden');
       } catch (err) { console.error(err); }
@@ -1590,6 +1616,17 @@
     function copiarTextoIA() {
       navigator.clipboard.writeText(document.getElementById('iaResultadoTxt').textContent || '');
       mostrarToast('Texto copiado al portapapeles.');
+    }
+
+    function enviarIAPorWsp() {
+      const txt = document.getElementById('iaResultadoTxt').textContent || '';
+      const tel = state.expActual && state.expActual.expediente ? state.expActual.expediente.telefonoCliente : '';
+      const link = armarLinkWsp(tel, txt);
+      if (!link) {
+        mostrarToast('Este cliente no tiene teléfono/WhatsApp cargado.', true);
+        return;
+      }
+      window.open(link, '_blank');
     }
 
     // ==================== TURNOS ====================
@@ -1878,7 +1915,8 @@
       state.scanDirectPdf = null;
       document.getElementById('scanThumbs').innerHTML = '';
       document.getElementById('scanPdfBox').classList.add('hidden');
-      document.getElementById('scanNombreArchivo').value = target === 'chat' ? 'Adjunto_Estudio.pdf' : 'Escrito_Expediente.pdf';
+      document.getElementById('scanNombreArchivo').value =
+        target === 'chat' ? 'Adjunto_Estudio.pdf' : (target === 'ia' ? 'Proveido.pdf' : 'Escrito_Expediente.pdf');
       document.getElementById('modalEscaner').classList.remove('hidden');
     }
 
@@ -1981,6 +2019,9 @@
         const el = document.getElementById('chatAdjInfoAdmin');
         el.textContent = '📎 Listo: ' + archivoFinal.nombre;
         el.classList.remove('hidden');
+      } else if (state.scanTarget === 'ia') {
+        document.getElementById('iaArchivoInfo').textContent = '✅ Listo: ' + archivoFinal.nombre;
+        document.getElementById('iaBtnQuitarArch').classList.remove('hidden');
       }
       mostrarToast('✅ Archivo adjuntado: ' + archivoFinal.nombre);
     }
